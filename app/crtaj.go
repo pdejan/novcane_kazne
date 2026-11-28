@@ -523,14 +523,36 @@ func (a *aplikacija) crtajKarticu(x, y, w, h int32, k *baza.Kartica, akc akcent,
 	}
 
 	if len(k.Ostali) > 0 {
+		// Dugme koje otvara/zatvara ostale račune (po defaultu zatvoreno –
+		// u praksi se koristi prvi račun).
 		cy += p.s(2)
-		th := p.mjeri(strings.ToUpper(k.OstaliNaslov), iw, fsOznakaPolj)
+		bh := p.s(34)
 		if crtaj {
-			p.tekst(strings.ToUpper(k.OstaliNaslov), RECT{cx, cy, cx + iw, cy + th}, fsOznakaPolj, bojaTekst3, DT_WORDBREAK)
+			br := RECT{cx, cy, cx + iw, cy + bh}
+			ispuna, rub := bojaPolje, bojaRub
+			if a.dodajZonu(br, zonaOstali, 0, "", "") {
+				ispuna, rub = bojaPoljeHover, akcentFBiH.jaka
+			}
+			p.kutija(br, p.s(6), ispuna, rub, true)
+			naslov := fmt.Sprintf("%s (%d)", strings.ToUpper(k.OstaliNaslov), len(k.Ostali))
+			p.tekst(naslov, RECT{cx + p.s(12), cy, cx + iw - p.s(34), cy + bh}, fsOznakaPolj, bojaTekst2, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
+			// strelica: dolje kad je zatvoreno, gore kad je otvoreno
+			sx, sy, d := cx+iw-p.s(20), cy+bh/2, p.s(5)
+			if a.ostaliOtvoreni {
+				p.linija(sx-d, sy+d/2, sx, sy-d/2, bojaTekst2, p.s(2))
+				p.linija(sx, sy-d/2, sx+d, sy+d/2, bojaTekst2, p.s(2))
+			} else {
+				p.linija(sx-d, sy-d/2, sx, sy+d/2, bojaTekst2, p.s(2))
+				p.linija(sx, sy+d/2, sx+d, sy-d/2, bojaTekst2, p.s(2))
+			}
 		}
-		cy += th + p.s(4)
+		cy += bh + p.s(6)
 		rh := p.s(40)
-		for _, o := range k.Ostali {
+		ostali := k.Ostali
+		if !a.ostaliOtvoreni {
+			ostali = nil
+		}
+		for _, o := range ostali {
 			if crtaj {
 				rr := RECT{cx - p.s(6), cy, cx + iw + p.s(6), cy + rh}
 				if a.dodajZonu(rr, zonaKopija, 0, o.Kopija, o.Oznaka) {

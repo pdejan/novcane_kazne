@@ -33,6 +33,7 @@ const (
 	zonaObrisi
 	zonaInfo
 	zonaZatvoriInfo
+	zonaOstali
 )
 
 // zona je dio prozora na koji se može kliknuti (zapamćen pri crtanju).
@@ -64,6 +65,9 @@ type gui struct {
 	klipR     RECT
 	mis       POINT
 	misUnutra bool
+
+	// Ostali računi javnih prihoda RS su skriveni dok se ne klikne dugme.
+	ostaliOtvoreni bool
 
 	// Panel "Informacije" (preko liste i detalja).
 	infoOtvoren             bool
@@ -445,6 +449,7 @@ func (a *aplikacija) rInfo() RECT {
 }
 
 func (a *aplikacija) otvoriInfo() {
+	a.ostaliOtvoreni = false
 	a.infoPrikaz = a.trenutnaBaza().Informacije()
 	a.infoOtvoren = true
 	a.infoScroll = 0
@@ -491,6 +496,7 @@ func (a *aplikacija) osvjeziPretragu(zadrziIzbor bool) {
 }
 
 func (a *aplikacija) azurirajPrikaz() {
+	a.ostaliOtvoreni = false
 	if a.izabran < len(a.rezultati) {
 		a.prikaz = a.trenutnaBaza().Prikazi(a.rezultati[a.izabran])
 		a.imaPrikaz = true
@@ -597,6 +603,9 @@ func (a *aplikacija) klik(x, y int32) {
 		}
 	case zonaZatvoriInfo:
 		a.zatvoriInfo()
+	case zonaOstali:
+		a.ostaliOtvoreni = !a.ostaliOtvoreni
+		invalidate(a.hwnd)
 	}
 }
 
