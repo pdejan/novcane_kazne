@@ -1,0 +1,5 @@
+dist/
+winres/verzija.h
+*.exe
+*.pem
+*.tmp

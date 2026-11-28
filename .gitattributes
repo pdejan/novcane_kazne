@@ -1,0 +1,6 @@
+# Potpis baze je nad tačnim bajtovima fajla, pa git ne smije mijenjati
+# kraj reda (CRLF/LF) u bazi ni u potpisu.
+podaci/baza.json -text
+podaci/baza.json.sig -text
+*.syso binary
+*.ico binary

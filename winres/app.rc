@@ -1,0 +1,38 @@
+#pragma code_page(65001)
+
+1 ICON "ikona.ico"
+1 24 "app.manifest"
+
+#if __has_include("verzija.h")
+#include "verzija.h"
+#endif
+#ifndef VERZIJA_BROJ
+#define VERZIJA_BROJ 1,0,0,0
+#endif
+#ifndef VERZIJA_TEKST
+#define VERZIJA_TEKST "1.0.0"
+#endif
+
+1 VERSIONINFO
+ FILEVERSION VERZIJA_BROJ
+ PRODUCTVERSION VERZIJA_BROJ
+ FILEOS 0x40004
+ FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "141A04B0"
+    BEGIN
+      VALUE "FileDescription", "Uplate novčanih kazni BiH"
+      VALUE "ProductName", "Uplate novčanih kazni BiH"
+      VALUE "FileVersion", VERZIJA_TEKST
+      VALUE "ProductVersion", VERZIJA_TEKST
+      VALUE "OriginalFilename", "NovcaneKazne.exe"
+      VALUE "LegalCopyright", "MIT licenca"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x141A, 1200
+  END
+END

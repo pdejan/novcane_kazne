@@ -1,0 +1,266 @@
+package baza_test
+
+import (
+	"crypto"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/sha256"
+	"encoding/base64"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/pdejan/novcane_kazne/baza"
+	"github.com/pdejan/novcane_kazne/podaci"
+)
+
+func ucitaj(t *testing.T) *baza.Baza {
+	t.Helper()
+	b, err := baza.Ucitaj(podaci.BazaJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func TestUgradjenaBazaJePotpisana(t *testing.T) {
+	if _, err := baza.UcitajPotpisanu(podaci.BazaJSON, podaci.BazaPotpis); err != nil {
+		t.Fatalf("ugrađena baza: %v (potpišite je: go run ./alati/potpis potpisi)", err)
+	}
+}
+
+func TestPromijenjenaBazaNeprolaziPotpis(t *testing.T) {
+	izmijenjeno := strings.Replace(string(podaci.BazaJSON), "102-050-0000106-698", "102-050-0000106-699", 1)
+	if err := baza.ProvjeriPotpis([]byte(izmijenjeno), podaci.BazaPotpis); err == nil {
+		t.Fatal("izmijenjena baza je prošla provjeru potpisa")
+	}
+	if err := baza.ProvjeriPotpis(podaci.BazaJSON, "nije-base64!!"); err == nil {
+		t.Fatal("neispravan potpis je prošao")
+	}
+	// potpis tuđim ključem
+	k, _ := rsa.GenerateKey(rand.Reader, 2048)
+	h := sha256.Sum256(podaci.BazaJSON)
+	s, _ := rsa.SignPKCS1v15(rand.Reader, k, crypto.SHA256, h[:])
+	if err := baza.ProvjeriPotpis(podaci.BazaJSON, base64.StdEncoding.EncodeToString(s)); err == nil {
+		t.Fatal("potpis tuđim ključem je prošao")
+	}
+}
+
+func TestPotpisSaCRLF(t *testing.T) {
+	if err := baza.ProvjeriPotpis(podaci.BazaJSON, podaci.BazaPotpis+"\r\n"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBrojUnosa(t *testing.T) {
+	b := ucitaj(t)
+	// vodič + Federacija + RS + Brčko + 10 kantona + 80 FBiH + 64 RS
+	if got, want := len(b.Unosi()), 4+10+80+64; got != want {
+		t.Fatalf("unosa: %d, očekivano %d", got, want)
+	}
+}
+
+func TestValidanRacun(t *testing.T) {
+	for _, r := range []string{"102-050-0000106-698", "562-099-00000556-87", "1414555320028667"} {
+		if !baza.ValidanRacun(r) {
+			t.Errorf("%s bi trebao biti ispravan", r)
+		}
+	}
+	for _, r := range []string{"102-050-0000106-699", "338-000-2210005-87", ""} {
+		if baza.ValidanRacun(r) {
+			t.Errorf("%s ne bi trebao biti ispravan", r)
+		}
+	}
+}
+
+func TestProvjeraHvataGreske(t *testing.T) {
+	s := strings.Replace(string(podaci.BazaJSON), "132-100-0185060-197", "132-100-0185060-198", 1)
+	s = strings.Replace(s, `"sifra": "094", "banka": "NLB`, `"sifra": "94", "banka": "NLB`, 1)
+	_, err := baza.Ucitaj([]byte(s))
+	if err == nil || !strings.Contains(err.Error(), "Tuzla") {
+		t.Fatalf("očekivana greška za Tuzlu, dobijeno: %v", err)
+	}
+	if !strings.Contains(err.Error(), "račun") || !strings.Contains(err.Error(), "šifra") {
+		t.Fatalf("obje greške trebaju biti prijavljene: %v", err)
+	}
+}
+
+func TestNoviFormatSeOdbija(t *testing.T) {
+	s := strings.Replace(string(podaci.BazaJSON), `"format": 1`, `"format": 99`, 1)
+	_, err := baza.Ucitaj([]byte(s))
+	if _, ok := err.(baza.ErrNoviFormat); !ok {
+		t.Fatalf("očekivano ErrNoviFormat, dobijeno %v", err)
+	}
+}
+
+func TestNormalizuj(t *testing.T) {
+	cases := map[string]string{
+		"Бања Лука":       "banja luka",
+		"BANJA-LUKA":      "banja luka",
+		"Široki Brijeg":   "siroki brijeg",
+		"Međugorje":       "medugorje",
+		"Medjugorje":      "medugorje",
+		"  Doboj–Istok  ": "doboj istok",
+		"Шамац":           "samac",
+		"Ђурђевик":        "durdevik",
+		"338-000-2210005": "338 000 2210005",
+	}
+	for in, want := range cases {
+		if got := baza.Normalizuj(in); got != want {
+			t.Errorf("Normalizuj(%q) = %q, očekivano %q", in, got, want)
+		}
+	}
+}
+
+func prvi(t *testing.T, b *baza.Baza, upit string) *baza.Unos {
+	t.Helper()
+	r := b.Trazi(upit)
+	if len(r) == 0 {
+		t.Fatalf("%q: nema rezultata", upit)
+	}
+	return r[0]
+}
+
+func TestPretraga(t *testing.T) {
+	b := ucitaj(t)
+	cases := []struct {
+		upit, naziv string
+		entitet     baza.Entitet
+	}{
+		{"tuzla", "Tuzla", baza.EntitetFBiH},
+		{"Тузла", "Tuzla", baza.EntitetFBiH},
+		{"banja luka", "Banja Luka", baza.EntitetRS},
+		{"banjaluka", "Banja Luka", baza.EntitetRS},
+		{"бања", "Banja Luka", baza.EntitetRS},
+		{"BL", "Banja Luka", baza.EntitetRS},
+		{"brcko", "Brčko distrikt BiH", baza.EntitetBD},
+		{"Brčko", "Brčko distrikt BiH", baza.EntitetBD},
+		{"mostar", "Grad Mostar", baza.EntitetFBiH},
+		{"siroki", "Široki Brijeg", baza.EntitetFBiH},
+		{"tk", "Tuzlanski kanton", baza.EntitetFBiH},
+		{"ks", "Kanton Sarajevo", baza.EntitetFBiH},
+		{"k10", "Kanton 10 / Hercegbosanski", baza.EntitetFBiH},
+		{"fup", "Budžet Federacije BiH", baza.EntitetFBiH},
+		{"mup rs", "Budžet Republike Srpske", baza.EntitetRS},
+		{"132-100-0185", "Tuzla", baza.EntitetFBiH},
+		{"1321000185", "Tuzla", baza.EntitetFBiH},
+		{"tulza", "Tuzla", baza.EntitetFBiH},
+		{"bijeljna", "Bijeljina", baza.EntitetRS},
+		{"istocno sarajevo", "Istočno Sarajevo", baza.EntitetRS},
+		{"novi grad sarajevo", "Novi Grad", baza.EntitetFBiH},
+		{"723117", "Budžet Federacije BiH", baza.EntitetFBiH},
+		{"medjugorje", "Čitluk", baza.EntitetFBiH},
+		{"pomoc", "Kako popuniti uplatnicu", baza.EntitetBiH},
+		{"kupres", "Kupres", baza.EntitetFBiH},
+		{"zen", "Zenica", baza.EntitetFBiH},
+		{"doboj", "Doboj", baza.EntitetRS},
+	}
+	for _, c := range cases {
+		u := prvi(t, b, c.upit)
+		if u.Naziv != c.naziv || u.Entitet != c.entitet {
+			t.Errorf("%q → %q (%v), očekivano %q (%v)", c.upit, u.Naziv, u.Entitet, c.naziv, c.entitet)
+		}
+	}
+}
+
+func TestPretragaIstoImeUObaEntiteta(t *testing.T) {
+	b := ucitaj(t)
+	for _, upit := range []string{"kupres", "novi grad", "trnovo"} {
+		r := b.Trazi(upit)
+		var fbih, rs bool
+		for _, u := range r[:min(len(r), 4)] {
+			if u.Entitet == baza.EntitetFBiH && u.Vrsta == baza.UnosOpstinaFBiH {
+				fbih = true
+			}
+			if u.Entitet == baza.EntitetRS && u.Vrsta == baza.UnosOpstinaRS {
+				rs = true
+			}
+		}
+		if !fbih || !rs {
+			t.Errorf("%q: očekivani i FBiH i RS rezultat među prvima", upit)
+		}
+	}
+	// Šifra 094 postoji u oba šifarnika: Tuzla (FBiH) i Sokolac (RS).
+	for _, upit := range []string{"094", "94"} {
+		r := b.Trazi(upit)
+		if len(r) != 2 {
+			t.Fatalf("%s: očekivana 2 rezultata, dobijeno %d", upit, len(r))
+		}
+		nazivi := r[0].Naziv + "+" + r[1].Naziv
+		if nazivi != "Sokolac+Tuzla" && nazivi != "Tuzla+Sokolac" {
+			t.Fatalf("%s: %s", upit, nazivi)
+		}
+	}
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func TestNemaRezultata(t *testing.T) {
+	b := ucitaj(t)
+	if r := b.Trazi("xyzxyz"); len(r) != 0 {
+		t.Fatalf("očekivano 0 rezultata, dobijeno %d (%s)", len(r), r[0].Naziv)
+	}
+}
+
+func TestPrikazOpstineFBiH(t *testing.T) {
+	b := ucitaj(t)
+	p := b.Prikazi(prvi(t, b, "tuzla"))
+	if len(p.Kartice) != 3 {
+		t.Fatalf("Tuzla: očekivane 3 kartice, dobijeno %d", len(p.Kartice))
+	}
+	ocekivano := []struct{ racun, vrsta string }{
+		{"132-100-0256000-080", "723123"}, // kanton
+		{"102-050-0000106-698", "723117"}, // Federacija
+		{"132-100-0185060-197", "723133"}, // opština
+	}
+	for i, o := range ocekivano {
+		k := p.Kartice[i]
+		if k.Polja[0].Vrijednost != o.racun || k.Polja[1].Vrijednost != o.vrsta || k.Polja[2].Vrijednost != "094" {
+			t.Errorf("kartica %d (%s): %s / %s / %s", i, k.Naslov, k.Polja[0].Vrijednost, k.Polja[1].Vrijednost, k.Polja[2].Vrijednost)
+		}
+		if k.Polja[0].Kopija != baza.Cifre(o.racun) {
+			t.Errorf("kopija računa: %s", k.Polja[0].Kopija)
+		}
+		if k.Polja[3].Kopija != "0000000" {
+			t.Errorf("budžetska: %s", k.Polja[3].Kopija)
+		}
+	}
+}
+
+func TestPrikazOstalih(t *testing.T) {
+	b := ucitaj(t)
+	for _, u := range b.Unosi() {
+		p := b.Prikazi(u)
+		if p.Naslov == "" {
+			t.Errorf("%s: prazan naslov", u.Naziv)
+		}
+	}
+	rs := b.Prikazi(prvi(t, b, "banja luka"))
+	if len(rs.Kartice) != 2 || rs.Kartice[0].Polja[2].Vrijednost != "002" || len(rs.Kartice[0].Ostali) != 7 {
+		t.Fatalf("Banja Luka: neočekivan prikaz %+v", rs.Kartice)
+	}
+	bd := b.Prikazi(prvi(t, b, "brcko"))
+	if bd.Kartice[0].Polja[2].Vrijednost != "099" || !bd.Kartice[0].Polja[0].Upozorenje {
+		t.Fatalf("Brčko: neočekivan prikaz %+v", bd.Kartice[0])
+	}
+	gs := b.Prikazi(prvi(t, b, "grad sarajevo"))
+	if len(gs.Kartice) != 1 || gs.Kartice[0].Polja[2].Kopija != "" {
+		t.Fatalf("Grad Sarajevo: neočekivan prikaz %+v", gs.Kartice)
+	}
+}
+
+func TestPodaciSuLF(t *testing.T) {
+	// .gitattributes mora čuvati baza.json bajt-po-bajt (potpis je nad bajtovima).
+	g, err := os.ReadFile("../.gitattributes")
+	if err != nil {
+		t.Skip("nema .gitattributes")
+	}
+	if !strings.Contains(string(g), "podaci/baza.json") {
+		t.Fatal(".gitattributes mora označiti podaci/baza.json kao binarni/-text")
+	}
+}
