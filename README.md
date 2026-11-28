@@ -2,7 +2,7 @@
 
 # Uplate novčanih kazni BiH (Windows aplikacija)
 
-**Uplate novčanih kazni BiH** je mala Windows aplikacija za šalterske službenike: na osnovu opštine, grada ili kantona odmah prikazuje sve podatke potrebne za popunjavanje uplatnice za novčanu kaznu po prekršajnom nalogu u **Federaciji BiH, Republici Srpskoj i Brčko distriktu** – račun primaoca, banku, vrstu prihoda, šifru opštine, budžetsku organizaciju i poziv na broj.
+**Uplate novčanih kazni BiH** je mala Windows aplikacija za šalterske službenike: na osnovu opštine, grada ili kantona odmah prikazuje sve podatke potrebne za popunjavanje uplatnice za novčanu kaznu po prekršajnom nalogu u **Federaciji BiH, Republici Srpskoj i Brčko distriktu** – račun primaoca, banku, vrstu prihoda, šifru opštine i budžetsku organizacij.
 
 <p align="center"><img src="docs/snimak.png" width="90%" alt="Pretraga: Tuzla"></p>
 
