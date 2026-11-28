@@ -1,0 +1,114 @@
+name: Build
+
+# Na svaki push i pull request: testovi, provjera potpisa baze, build .exe
+# i kratak test pokretanja na pravom Windowsu (sa snimcima ekrana).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Go 1.20 je posljednja verzija koja pravi .exe za Windows 7.
+  GO_VERZIJA: "1.20.14"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERZIJA }}
+
+      - name: go vet
+        run: |
+          go vet ./...
+          GOOS=windows GOARCH=386 go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+
+      - name: Testovi
+        run: go test ./...
+
+      - name: Provjera baze (potpis, računi, verzija)
+        run: |
+          prethodna=""
+          if git cat-file -e HEAD^:podaci/baza.json 2>/dev/null; then
+            git show HEAD^:podaci/baza.json > /tmp/prethodna.json
+            prethodna="-prethodna /tmp/prethodna.json"
+          fi
+          go run ./alati/potpis provjeri $prethodna
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_VERZIJA }}
+
+      - name: Alati za Windows resurse (windres)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq binutils-mingw-w64-i686 binutils-mingw-w64-x86-64
+
+      - name: Build
+        run: |
+          verzija="$(tr -d '\r\n ' < VERZIJA)"
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then verzija="$verzija-dev.${GITHUB_SHA::7}"; fi
+          alati/build.sh "$verzija"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovcaneKazne
+          path: dist/NovcaneKazne.exe
+          if-no-files-found: error
+
+  pokretanje:
+    # Pokreće .exe na Windowsu, provjerava da ne pada i pravi snimke ekrana.
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NovcaneKazne
+
+      - name: Pokreni i snimi ekran
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Snimi($ime) {
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("snimci/$ime.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          New-Item -ItemType Directory -Force snimci | Out-Null
+          $p = Start-Process -FilePath .\NovcaneKazne.exe -PassThru
+          Start-Sleep -Seconds 6
+          if ($p.HasExited) { throw "Aplikacija se zatvorila odmah nakon pokretanja (kod $($p.ExitCode))" }
+          $sh = New-Object -ComObject WScript.Shell
+          [void]$sh.AppActivate($p.Id)
+          Start-Sleep -Milliseconds 500
+          Snimi "1-pocetak"
+          foreach ($upit in @("tuzla", "banja luka", "brcko", "ks")) {
+            $sh.SendKeys("{ESC}"); Start-Sleep -Milliseconds 300
+            $sh.SendKeys($upit); Start-Sleep -Seconds 1
+            Snimi ("2-" + ($upit -replace ' ', '_'))
+          }
+          if ($p.HasExited) { throw "Aplikacija se srušila tokom testa" }
+          Get-ChildItem "$env:LOCALAPPDATA\NovcaneKazne" -ErrorAction SilentlyContinue | Format-Table Name, Length
+          Stop-Process -Id $p.Id
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snimci-ekrana
+          path: snimci/
