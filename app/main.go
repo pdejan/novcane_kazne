@@ -179,6 +179,9 @@ func (a *aplikacija) zavrsiProvjeru() {
 		a.stanje.PosljednjaProvjera = danas
 		a.prikaziToast(fmt.Sprintf("Baza je ažurirana – podaci od %s", baza.FormatDatuma(r.rez.Baza.Datum)), false)
 		a.osvjeziPretragu(true)
+		if a.infoOtvoren {
+			a.infoPrikaz = r.rez.Baza.Informacije()
+		}
 	default:
 		a.azStanje = azAzurno
 		a.azPoruka = "Baza je ažurna"

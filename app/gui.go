@@ -31,6 +31,8 @@ const (
 	zonaIdi
 	zonaAzuriraj
 	zonaObrisi
+	zonaInfo
+	zonaZatvoriInfo
 )
 
 // zona je dio prozora na koji se može kliknuti (zapamćen pri crtanju).
@@ -63,6 +65,11 @@ type gui struct {
 	mis       POINT
 	misUnutra bool
 
+	// Panel "Informacije" (preko liste i detalja).
+	infoOtvoren             bool
+	infoPrikaz              baza.Prikaz
+	infoScroll, infoSadrzaj int32
+
 	toast       string
 	toastGreska bool
 	toastRucno  bool
@@ -88,6 +95,7 @@ func (a *aplikacija) pokreni() error {
 		a.skala = float64(dpi) / 96
 	}
 	a.p = novoPlatno(a.skala)
+	pokreniGDIPlus()
 	a.cetkaEdit, _, _ = pCreateSolidBrush.Call(uintptr(bojaPovrsina))
 
 	a.instanca, _, _ = pGetModuleHandleW.Call(0)
@@ -221,6 +229,7 @@ func wndProc(hwnd, msg, wParam, lParam uintptr) uintptr {
 		return a.cetkaEdit
 	case WM_COMMAND:
 		if loword(wParam) == idPretraga && hiword(wParam) == EN_CHANGE {
+			a.infoOtvoren = false // kucanje vraća na pretragu
 			a.osvjeziPretragu(false)
 		}
 		return 0
@@ -298,11 +307,33 @@ func wndProc(hwnd, msg, wParam, lParam uintptr) uintptr {
 }
 
 // editProc presreće tastere u polju za pretragu: strelice biraju rezultat,
-// Esc briše pretragu, F5 provjerava bazu.
+// Esc zatvara Informacije ili briše pretragu, F5 ažurira bazu.
 func editProc(hwnd, msg, wParam, lParam uintptr) uintptr {
 	a := app
 	switch uint32(msg) {
 	case WM_KEYDOWN:
+		if a.infoOtvoren {
+			korak := int32(0)
+			switch wParam {
+			case VK_UP:
+				korak = -a.p.s(60)
+			case VK_DOWN:
+				korak = a.p.s(60)
+			case VK_PRIOR:
+				korak = -a.rInfo().H() * 8 / 10
+			case VK_NEXT:
+				korak = a.rInfo().H() * 8 / 10
+			case VK_ESCAPE:
+				a.zatvoriInfo()
+				return 0
+			}
+			if korak != 0 {
+				a.infoScroll += korak
+				a.ogranicScroll()
+				invalidate(a.hwnd)
+				return 0
+			}
+		}
 		switch wParam {
 		case VK_UP:
 			a.pomjeri(-1)
@@ -318,6 +349,13 @@ func editProc(hwnd, msg, wParam, lParam uintptr) uintptr {
 			return 0
 		case VK_ESCAPE:
 			setWindowText(a.edit, "")
+			return 0
+		case VK_F1:
+			if a.infoOtvoren {
+				a.zatvoriInfo()
+			} else {
+				a.otvoriInfo()
+			}
 			return 0
 		case VK_F5:
 			a.toastRucno = true
@@ -362,12 +400,12 @@ func (a *aplikacija) rasporedi() {
 	a.rPodn = RECT{0, c.Bottom - p.s(30), c.Right, c.Bottom}
 	vrh := a.rPretraga.Bottom + p.s(16)
 	dno := a.rPodn.Top - p.s(6)
-	sirinaListe := c.Right * 25 / 100
-	if sirinaListe < p.s(270) {
-		sirinaListe = p.s(270)
+	sirinaListe := c.Right * 22 / 100
+	if sirinaListe < p.s(250) {
+		sirinaListe = p.s(250)
 	}
-	if sirinaListe > p.s(350) {
-		sirinaListe = p.s(350)
+	if sirinaListe > p.s(300) {
+		sirinaListe = p.s(300)
 	}
 	a.rLista = RECT{m, vrh, m + sirinaListe, dno}
 	a.rDetalji = RECT{a.rLista.Right + p.s(16), vrh, c.Right - m, dno}
@@ -393,6 +431,29 @@ func (a *aplikacija) ogranicScroll() {
 	if a.detaljScroll < 0 {
 		a.detaljScroll = 0
 	}
+	if max := a.infoSadrzaj - a.rInfo().H(); a.infoScroll > max {
+		a.infoScroll = max
+	}
+	if a.infoScroll < 0 {
+		a.infoScroll = 0
+	}
+}
+
+// rInfo je prostor panela "Informacije": lista i detalji zajedno.
+func (a *aplikacija) rInfo() RECT {
+	return RECT{a.rLista.Left, a.rLista.Top, a.rDetalji.Right, a.rDetalji.Bottom}
+}
+
+func (a *aplikacija) otvoriInfo() {
+	a.infoPrikaz = a.trenutnaBaza().Informacije()
+	a.infoOtvoren = true
+	a.infoScroll = 0
+	invalidate(a.hwnd)
+}
+
+func (a *aplikacija) zatvoriInfo() {
+	a.infoOtvoren = false
+	invalidate(a.hwnd)
 }
 
 func (a *aplikacija) visinaRedaListe() int32 { return a.p.s(60) }
@@ -475,7 +536,9 @@ func (a *aplikacija) osigurajVidljivo() {
 
 func (a *aplikacija) tockic(pt POINT, delta int32) {
 	korak := int32(float64(delta) / 120 * float64(a.p.s(80)))
-	if a.rLista.sadrzi(pt.X, pt.Y) {
+	if a.infoOtvoren {
+		a.infoScroll -= korak
+	} else if a.rLista.sadrzi(pt.X, pt.Y) {
 		a.listaScroll -= korak
 	} else {
 		a.detaljScroll -= korak
@@ -526,6 +589,14 @@ func (a *aplikacija) klik(x, y int32) {
 		a.pokreniProvjeru(true)
 	case zonaObrisi:
 		setWindowText(a.edit, "")
+	case zonaInfo:
+		if a.infoOtvoren {
+			a.zatvoriInfo()
+		} else {
+			a.otvoriInfo()
+		}
+	case zonaZatvoriInfo:
+		a.zatvoriInfo()
 	}
 }
 

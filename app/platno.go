@@ -69,6 +69,7 @@ var (
 // platno je DC sa kešom fontova i četkica, i faktorom skaliranja za DPI.
 type platno struct {
 	dc      uintptr
+	g       uintptr // GDI+ Graphics za zaglađene oblike (0 = obični GDI)
 	skala   float64
 	fontovi map[fontSpec]uintptr
 	cetke   map[uint32]uintptr
@@ -131,6 +132,10 @@ func (p *platno) popuni(r RECT, c uint32) {
 
 // kutija crta zaobljeni pravougaonik sa ispunom i (opcionalno) rubom.
 func (p *platno) kutija(r RECT, radijus int32, ispuna uint32, rub uint32, saRubom bool) {
+	if p.g != 0 {
+		p.gpKutija(r, radijus, ispuna, rub, saRubom)
+		return
+	}
 	var pen uintptr
 	if saRubom {
 		pen = p.olovka(rub, 1)
@@ -152,6 +157,10 @@ func (p *platno) kutija(r RECT, radijus int32, ispuna uint32, rub uint32, saRubo
 }
 
 func (p *platno) linija(x1, y1, x2, y2 int32, c uint32, sirina int32) {
+	if p.g != 0 {
+		p.gpLinija(x1, y1, x2, y2, c, sirina)
+		return
+	}
 	stara, _, _ := pSelectObject.Call(p.dc, p.olovka(c, sirina))
 	pMoveToEx.Call(p.dc, uintptr(x1), uintptr(y1), 0)
 	pLineTo.Call(p.dc, uintptr(x2), uintptr(y2))
@@ -159,6 +168,10 @@ func (p *platno) linija(x1, y1, x2, y2 int32, c uint32, sirina int32) {
 }
 
 func (p *platno) krug(r RECT, c uint32, sirina int32) {
+	if p.g != 0 {
+		p.gpKrug(r, c, sirina)
+		return
+	}
 	staraO, _, _ := pSelectObject.Call(p.dc, p.olovka(c, sirina))
 	nb, _, _ := pGetStockObject.Call(NULL_BRUSH)
 	staraC, _, _ := pSelectObject.Call(p.dc, nb)
@@ -230,9 +243,13 @@ func utf16Slice(s string) []uint16 {
 
 func (p *platno) klip(r RECT) {
 	pIntersectClipRect.Call(p.dc, uintptr(r.Left), uintptr(r.Top), uintptr(r.Right), uintptr(r.Bottom))
+	p.gpKlip(r)
 }
 
-func (p *platno) bezKlipa() { pSelectClipRgn.Call(p.dc, 0) }
+func (p *platno) bezKlipa() {
+	pSelectClipRgn.Call(p.dc, 0)
+	p.gpBezKlipa()
+}
 
 // lupa crta ikonu lupe (pretraga).
 func (p *platno) lupa(cx, cy int32, c uint32) {

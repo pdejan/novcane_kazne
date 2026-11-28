@@ -12,7 +12,6 @@ type Baza struct {
 	FBiH       FBiH     `json:"fbih"`
 	RS         RS       `json:"rs"`
 	Brcko      Brcko    `json:"brcko"`
-	Napomene   Napomene `json:"napomene"`
 	Izvori     []string `json:"izvori"`
 
 	unosi []*Unos // indeks za pretragu, gradi se pri učitavanju
@@ -99,14 +98,4 @@ type Brcko struct {
 	Racun           string         `json:"racun"`
 	RacunUpozorenje string         `json:"racun_upozorenje"`
 	OstaleVrste     []VrstaPrihoda `json:"ostale_vrste"`
-}
-
-type Napomene struct {
-	NivoFBiH         string `json:"nivo_fbih"`
-	OpstinaFBiH      string `json:"opstina_fbih"`
-	OpstinaRS        string `json:"opstina_rs"`
-	RSSifarnik       string `json:"rs_sifarnik"`
-	RSOpstinskiRacun string `json:"rs_opstinski_racun"`
-	Zaostale         string `json:"zaostale"`
-	NalogVazi        string `json:"nalog_vazi"`
 }

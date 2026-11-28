@@ -175,6 +175,7 @@ const (
 	VK_HOME              = 0x24
 	VK_UP                = 0x26
 	VK_DOWN              = 0x28
+	VK_F1                = 0x70
 	VK_F5                = 0x74
 	VK_CONTROL           = 0x11
 	GWLP_WNDPROC         = -4

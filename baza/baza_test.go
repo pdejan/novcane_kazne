@@ -54,8 +54,8 @@ func TestPotpisSaCRLF(t *testing.T) {
 
 func TestBrojUnosa(t *testing.T) {
 	b := ucitaj(t)
-	// vodič + Federacija + RS + Brčko + 10 kantona + 80 FBiH + 64 RS
-	if got, want := len(b.Unosi()), 4+10+80+64; got != want {
+	// 10 kantona + Brčko + 80 FBiH + 64 RS
+	if got, want := len(b.Unosi()), 10+1+80+64; got != want {
 		t.Fatalf("unosa: %d, očekivano %d", got, want)
 	}
 }
@@ -82,6 +82,51 @@ func TestProvjeraHvataGreske(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "račun") || !strings.Contains(err.Error(), "šifra") {
 		t.Fatalf("obje greške trebaju biti prijavljene: %v", err)
+	}
+}
+
+func TestInformacije(t *testing.T) {
+	b := ucitaj(t)
+	p := b.Informacije()
+	if len(p.Kartice) != 3 {
+		t.Fatalf("Informacije: očekivane 3 kartice (FBiH, RS, Brčko), dobijeno %d", len(p.Kartice))
+	}
+	want := []baza.Entitet{baza.EntitetFBiH, baza.EntitetRS, baza.EntitetBD}
+	for i, k := range p.Kartice {
+		if k.Entitet != want[i] {
+			t.Errorf("kartica %d (%s): entitet %v, očekivano %v", i, k.Naslov, k.Entitet, want[i])
+		}
+	}
+	if p.Kartice[0].Polja[0].Vrijednost != "102-050-0000106-698" || p.Kartice[2].Polja[2].Vrijednost != "02099" {
+		t.Fatalf("Informacije: neočekivani podaci %+v", p.Kartice)
+	}
+	if len(p.Dodatak) != len(b.Izvori)+1 {
+		t.Fatalf("Informacije: izvori na dnu nedostaju (%d)", len(p.Dodatak))
+	}
+}
+
+func TestPodnasloviListe(t *testing.T) {
+	b := ucitaj(t)
+	for upit, want := range map[string]string{
+		"tuzlanski kanton": "Kantonalne kazne · K3",
+		"tuzla":            "Tuzlanski kanton",
+		"banja luka":       "",
+		"brcko":            "Policija BD i organi Distrikta",
+	} {
+		if got := prvi(t, b, upit).Podnaslov; got != want {
+			t.Errorf("%q: podnaslov %q, očekivano %q", upit, got, want)
+		}
+	}
+}
+
+func TestPrimjeriNaKarticama(t *testing.T) {
+	b := ucitaj(t)
+	for _, upit := range []string{"tuzla", "banja luka", "brcko"} {
+		for _, k := range b.Prikazi(prvi(t, b, upit)).Kartice {
+			if !strings.HasPrefix(k.Opis, "Npr.") {
+				t.Errorf("%s / %s: opis bi trebao davati primjere kazni, a glasi %q", upit, k.Naslov, k.Opis)
+			}
+		}
 	}
 }
 
@@ -157,17 +202,13 @@ func TestPretraga(t *testing.T) {
 		{"tk", "Tuzlanski kanton", baza.EntitetFBiH},
 		{"ks", "Kanton Sarajevo", baza.EntitetFBiH},
 		{"k10", "Kanton 10 / Hercegbosanski", baza.EntitetFBiH},
-		{"fup", "Budžet Federacije BiH", baza.EntitetFBiH},
-		{"mup rs", "Budžet Republike Srpske", baza.EntitetRS},
 		{"132-100-0185", "Tuzla", baza.EntitetFBiH},
 		{"1321000185", "Tuzla", baza.EntitetFBiH},
 		{"tulza", "Tuzla", baza.EntitetFBiH},
 		{"bijeljna", "Bijeljina", baza.EntitetRS},
 		{"istocno sarajevo", "Istočno Sarajevo", baza.EntitetRS},
 		{"novi grad sarajevo", "Novi Grad", baza.EntitetFBiH},
-		{"723117", "Budžet Federacije BiH", baza.EntitetFBiH},
 		{"medjugorje", "Čitluk", baza.EntitetFBiH},
-		{"pomoc", "Kako popuniti uplatnicu", baza.EntitetBiH},
 		{"01028", "Tomislavgrad", baza.EntitetFBiH},
 		{"1028", "Tomislavgrad", baza.EntitetFBiH},
 		{"00028", "Doboj", baza.EntitetRS},

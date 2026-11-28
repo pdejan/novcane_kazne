@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verzija": 2,
+  "verzija": 3,
   "datum": "28-11-2026",
   "uskladjeno": "Usklađeno sa važećim propisima – novembar 2026.",
   "fbih": {
@@ -782,15 +782,6 @@
       { "sifra": "723117", "opis": "Krivična djela" },
       { "sifra": "723131", "opis": "Kazne po propisima Distrikta" }
     ]
-  },
-  "napomene": {
-    "nivo_fbih": "Kazna pripada budžetu onog nivoa vlasti iz čijeg budžeta se finansira organ koji je izdao prekršajni nalog. Saobraćajni nalog kantonalne policije → kanton (723123); federalne policije → Federacija (723117); opštinske službe → opština (723133).",
-    "opstina_fbih": "U polje opština uvijek se upisuje opština na čijoj je teritoriji prekršaj učinjen, a ne prebivalište uplatioca.",
-    "opstina_rs": "RS: Naredba o uplaćivanju propisuje šifru opštine prema prebivalištu/sjedištu uplatioca (opšte pravilo); sudovi na svojim uputstvima navode šifru svoje opštine. Ako je šifra opštine odštampana na nalogu, upisati nju.",
-    "rs_sifarnik": "RS šifarnik se razlikuje od FBiH šifarnika (npr. Kupres u FBiH je 052, Kupres u RS 055).",
-    "rs_opstinski_racun": "Kazne za prekršaje propisane aktom opštine/grada (723121) plaćaju se na račun javnih prihoda te opštine, koji opština objavljuje sama – račun se uzima sa naloga.",
-    "zaostale": "Zaostale kazne (ne koriste se za nove naloge): FBiH kanton 723121/723122, opština 723131/723132; ostali prihodi kantona 723129, opštine 723139.",
-    "nalog_vazi": "Ako se podaci na prekršajnom nalogu razlikuju od ovih podataka, uvijek važi nalog."
   },
   "izvori": [
     "FBiH: Pravilnik o načinu uplate, pripadnosti i raspodjele javnih prihoda u FBiH, prečišćeni tekst sa izmjenama zaključno sa Sl. novinama FBiH 84/26 (23.10.2026.); Priručnik FMF-a o načinu uplate novčanih kazni, verzija 2.0 (maj 2024.).",

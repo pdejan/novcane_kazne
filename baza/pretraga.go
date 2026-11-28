@@ -31,10 +31,7 @@ func (e Entitet) String() string {
 type VrstaUnosa int
 
 const (
-	UnosVodic VrstaUnosa = iota
-	UnosFederacija
-	UnosRSOpste
-	UnosBrcko
+	UnosBrcko VrstaUnosa = iota
 	UnosKanton
 	UnosOpstinaFBiH
 	UnosOpstinaRS
@@ -86,31 +83,12 @@ func (b *Baza) izgradiIndeks() {
 		u = append(u, x)
 	}
 
-	nov(&Unos{Vrsta: UnosVodic, Entitet: EntitetBiH, Naziv: "Kako popuniti uplatnicu",
-		Podnaslov: "Pravila i napomene za sve nivoe vlasti"},
-		[]string{"pomoc", "uputstvo", "pravila", "vodic", "zaostale kazne", "napomene"})
-
+	// Kantoni prvi, zatim sva mjesta (opštine FBiH i RS, Brčko) abecedno.
 	f := b.FBiH.Federacija
-	nov(&Unos{Vrsta: UnosFederacija, Entitet: EntitetFBiH, Naziv: f.Naziv,
-		Podnaslov: "Nalog izdao federalni organ · vrsta prihoda " + f.VrstaPrihoda,
-		racuni:    []string{Cifre(f.Racun)}, vrste: []string{f.VrstaPrihoda}},
-		f.Alias, "FBiH Federacija")
-
-	nov(&Unos{Vrsta: UnosRSOpste, Entitet: EntitetRS, Naziv: "Budžet Republike Srpske",
-		Podnaslov: "Računi javnih prihoda RS · šifre opština",
-		racuni:    racuniRS(b), vrste: vrsteRS(b)},
-		b.RS.Alias, "RS Republika Srpska")
-
-	d := b.Brcko
-	nov(&Unos{Vrsta: UnosBrcko, Entitet: EntitetBD, Naziv: d.Naziv, Sifra: d.Opstina,
-		Podnaslov: "Policija BD i organi Distrikta · opština " + d.Opstina,
-		racuni:    []string{Cifre(d.Racun)}, vrste: append([]string{d.VrstaPrihoda}, sifreVrsta(d.OstaleVrste)...)},
-		d.Alias, "BD Brcko distrikt")
-
 	for i := range b.FBiH.Kantoni {
 		k := &b.FBiH.Kantoni[i]
 		nov(&Unos{Vrsta: UnosKanton, Entitet: EntitetFBiH, Naziv: k.Naziv, kanton: k,
-			Podnaslov: "Kantonalne kazne · " + k.Oznaka + " · FBiH",
+			Podnaslov: "Kantonalne kazne · " + k.Oznaka,
 			racuni:    []string{Cifre(k.Racun)}, vrste: []string{b.FBiH.VrstaKanton}},
 			append([]string{k.Oznaka}, k.Alias...), "FBiH Federacija kanton")
 	}
@@ -121,6 +99,13 @@ func (b *Baza) izgradiIndeks() {
 		kontek []string
 	}
 	var opstine []opUnos
+	d := b.Brcko
+	opstine = append(opstine, opUnos{
+		x: &Unos{Vrsta: UnosBrcko, Entitet: EntitetBD, Naziv: d.Naziv, Sifra: d.Opstina,
+			Podnaslov: "Policija BD i organi Distrikta",
+			racuni:    []string{Cifre(d.Racun)}, vrste: append([]string{d.VrstaPrihoda}, sifreVrsta(d.OstaleVrste)...)},
+		alias: d.Alias, kontek: []string{"BD Brcko distrikt"},
+	})
 	// Opštine koje čine grad bez vlastite šifre dobijaju naziv grada kao
 	// kontekst, pa ih pretraga "Istočno Sarajevo" / "Grad Sarajevo" prikazuje.
 	gradoviFBiH := map[string][]string{}
@@ -141,10 +126,7 @@ func (b *Baza) izgradiIndeks() {
 		k := &b.FBiH.Kantoni[i]
 		for j := range k.Opstine {
 			o := &k.Opstine[j]
-			pod := k.Naziv + " · FBiH"
-			if o.Sifra != "" {
-				pod += " · šifra " + o.Sifra
-			}
+			pod := k.Naziv
 			kont := append([]string{k.Naziv, k.Oznaka, "FBiH Federacija"}, k.Alias...)
 			kont = append(kont, gradoviFBiH[k.Naziv+"/"+o.Naziv]...)
 			opstine = append(opstine, opUnos{
@@ -158,13 +140,8 @@ func (b *Baza) izgradiIndeks() {
 	}
 	for i := range b.RS.Opstine {
 		o := &b.RS.Opstine[i]
-		vrsta := "opština"
-		if o.Grad {
-			vrsta = "grad"
-		}
 		opstine = append(opstine, opUnos{
-			x: &Unos{Vrsta: UnosOpstinaRS, Entitet: EntitetRS, Naziv: o.Naziv, Sifra: o.Sifra,
-				Podnaslov: podnaslovRS(vrsta, o.Sifra), rsOp: o,
+			x: &Unos{Vrsta: UnosOpstinaRS, Entitet: EntitetRS, Naziv: o.Naziv, Sifra: o.Sifra, rsOp: o,
 				tudji: racuniRS(b), vrste: []string{b.RS.VrstaZakon, b.RS.VrstaOpstina}},
 			alias: o.Alias, kontek: append([]string{"RS Republika Srpska"}, gradoviRS[o.Naziv]...),
 		})
@@ -178,24 +155,12 @@ func (b *Baza) izgradiIndeks() {
 	b.unosi = u
 }
 
-func podnaslovRS(vrsta, sifra string) string {
-	if sifra == "" {
-		return "Republika Srpska · " + vrsta + " · bez vlastite šifre"
-	}
-	return "Republika Srpska · " + vrsta + " · šifra " + sifra
-}
-
 func racuniRS(b *Baza) []string {
 	var r []string
 	for _, x := range b.RS.Racuni {
 		r = append(r, Cifre(x.Racun))
 	}
 	return r
-}
-
-func vrsteRS(b *Baza) []string {
-	v := []string{b.RS.VrstaZakon, b.RS.VrstaOpstina}
-	return append(v, sifreVrsta(b.RS.VrstePrihoda)...)
 }
 
 func sifreVrsta(v []VrstaPrihoda) []string {
