@@ -9,11 +9,12 @@
 ## Glavne funkcije
 * **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. Kuca se bilo šta – *Tuzla*, *Banja Luka*, *Brčko*, *TK*, *KS*, *K10*, *FUP*, *MUP RS*, šifra opštine (*01028* ili samo *028*), dio računa (*132-100*) ili vrsta prihoda (*723117*) – i rezultati se pojavljuju odmah, dok se kuca.
 * **Pametna pretraga:** ne zavisi od velikih/malih slova, kvačica (*Siroki* = *Široki*, *Medjugorje* = *Međugorje*) ni pisma (*Бања Лука* = *Banja Luka*), a podnosi i greške u kucanju (*Tulza*, *Bijeljna*). Isti nazivi u oba entiteta (Kupres, Novi Grad, Trnovo, šifra 094...) prikazuju se jedan pored drugog sa oznakom **FBiH** / **RS**.
-* **Gotove uplatnice:** za svaku opštinu prikazuje se po jedna kartica za svaki organ koji je mogao izdati nalog (npr. u FBiH: *kantonalni organ*, *federalni organ*, *opštinski organ*), sa svim poljima uplatnice. Službenik samo izabere karticu prema organu sa naloga.
+* **Gotove uplatnice:** za svaku opštinu prikazuje se po jedna kartica za svaki organ koji je mogao izdati nalog (npr. u FBiH: *kantonalni organ*, *federalni organ*, *opštinski organ*), sa svim poljima uplatnice. Ispod naziva organa stoje najčešći primjeri takvih kazni (npr. *brzina, pojas, mobitel*), pa službenik odmah izabere pravu karticu.
 * **Šifre opština kao u softveru pošte:** 5 cifara – `00` + šifra za RS (Doboj `00028`), `01` + šifra za FBiH (Tomislavgrad `01028`), `02` za Brčko (`02099`). Kratka šifra (`028`) prikazuje opštine iz oba entiteta.
 * **Klik = kopiraj:** klik na račun, šifru ili vrstu prihoda kopira vrijednost (račun se kopira kao 16 cifara, bez crtica).
-* **Upozorenja tamo gdje treba:** razlike u pravilima su istaknute (u FBiH opština = mjesto prekršaja, u RS = prebivalište uplatioca; nepotvrđen račun Brčko distrikta; Grad Sarajevo i Grad Istočno Sarajevo nemaju vlastitu šifru – prikazuju se opštine koje ih čine...).
-* **Tastatura:** `↑` `↓` izbor rezultata, `PgUp` `PgDn`, `Esc` briše pretragu, `Ctrl+A`, `F5` provjera nove baze.
+* **Upozorenja tamo gdje treba:** razlike u pravilima su istaknute (u FBiH opština = mjesto prekršaja, u RS = prebivalište uplatioca; nepotvrđen račun Brčko distrikta; Grad Sarajevo i Grad Istočno Sarajevo nemaju vlastitu šifru – prikazuju se opštine koje ih čine...). Napomena da uvijek važi nalog stoji stalno u donjoj traci.
+* **Informacije:** dugme u gornjoj traci (ili `F1`) otvara osnovne podatke za uplatu po nivoima vlasti – FBiH, RS i Brčko distrikt, svaki u svojoj boji – i izvore podataka.
+* **Tastatura:** `↑` `↓` izbor rezultata, `PgUp` `PgDn`, `Esc` briše pretragu (ili zatvara Informacije), `Ctrl+A`, `F1` informacije, `F5` ažuriranje baze.
 * **Automatsko ažuriranje baze:** jednom dnevno, pri prvom pokretanju, aplikacija u pozadini provjerava da li na GitHubu postoji nova verzija baze i preuzima je. Ako nema interneta, radi dalje sa posljednjom sačuvanom (ili ugrađenom) bazom.
 * **Bez instalacije i zavisnosti:** jedan `.exe` (32-bitni) koji radi na **Windowsu 7, 8, 8.1, 10 i 11** (32 i 64 bit), bez .NET-a, Jave ili bilo kakvih dodatnih biblioteka.
 
@@ -38,7 +39,7 @@ Postupak kad se podaci promijene (npr. kvartalne izmjene računa u FBiH):
    Alat prije potpisivanja provjerava cijelu bazu: **kontrolni broj svakog računa** (ISO 7064 MOD 97 – greška u jednoj cifri se odmah otkrije), format šifri opština i vrsta prihoda, duple šifre i obavezna polja. Neispravna baza se ne potpisuje.
 3. Commit + push `baza.json` i `baza.json.sig` na granu `main`.
 
-Sve aplikacije će novu bazu preuzeti pri prvom pokretanju narednog dana (ili odmah na `F5` / *Provjeri bazu*). GitHub Actions na svakom pushu provjerava potpis i da je verzija povećana.
+Sve aplikacije će novu bazu preuzeti pri prvom pokretanju narednog dana (ili odmah na `F5` / *Ažuriraj bazu*). GitHub Actions na svakom pushu provjerava potpis i da je verzija povećana.
 
 **Privatni ključ** se po defaultu čita iz `%USERPROFILE%\.novcane-kazne-signing\baza_private_key.pem` (može i `-kljuc putanja`). Nikad ga ne stavljati u repozitorij. Novi par ključeva: `go run ./alati/potpis kljuc` – zatim zamijeniti `JavniKljuc` u `baza/potpis.go`, ponovo potpisati bazu i izdati novu verziju aplikacije (stare verzije aplikacije tada više ne prihvataju nove baze).
 

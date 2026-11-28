@@ -23,17 +23,23 @@ func (a *aplikacija) crtaj() {
 	bmp, _, _ := pCreateCompatibleBitmap.Call(hdc, uintptr(c.W()), uintptr(c.H()))
 	stari, _, _ := pSelectObject.Call(mem, bmp)
 	a.p.dc = mem
+	a.p.gpPocni()
 	a.zone = a.zone[:0]
 	a.klipR = c
 
 	a.p.popuni(c, bojaPozadina)
 	a.crtajZaglavlje()
 	a.crtajPretragu()
-	a.crtajListu()
-	a.crtajDetalje()
+	if a.infoOtvoren {
+		a.crtajInformacije()
+	} else {
+		a.crtajListu()
+		a.crtajDetalje()
+	}
 	a.crtajPodnozje()
 	a.crtajToast()
 
+	a.p.gpZavrsi()
 	pBitBlt.Call(hdc, 0, 0, uintptr(c.W()), uintptr(c.H()), mem, 0, 0, SRCCOPY)
 	pSelectObject.Call(mem, stari)
 	pDeleteObject.Call(bmp)
@@ -86,31 +92,25 @@ func (a *aplikacija) crtajZaglavlje() {
 	p.linija(lr.Left+p.s(6), lr.Top+p.s(14), lr.Right-p.s(12), lr.Top+p.s(14), bojaZaglavlje, p.s(2))
 
 	x := lr.Right + p.s(12)
-	naslov := "Uplate novčanih kazni"
-	p.tekst(naslov, RECT{x, r.Top, x + p.s(400), r.Bottom}, fsAppNaslov, bojaPovrsina, DT_SINGLELINE|DT_VCENTER)
-	x += p.sirinaTeksta(naslov, fsAppNaslov) + p.s(10)
-	if r.W() >= p.s(1150) {
-		p.tekst("FBiH · RS · Brčko distrikt", RECT{x, r.Top + p.s(2), x + p.s(300), r.Bottom}, fsAppMali, bojaZaglTekst2, DT_SINGLELINE|DT_VCENTER)
-	}
 
-	// Desno: dugme "Provjeri bazu" i status baze.
+	// Desno nalijevo: "Ažuriraj bazu", status baze, "Informacije".
 	b := a.trenutnaBaza()
-	dugme := "Provjeri bazu"
+	dugme := "Ažuriraj bazu"
 	if a.azUToku {
-		dugme = "Provjera…"
+		dugme = "Ažuriranje…"
 	}
-	dw := p.sirinaTeksta(dugme, fsZnacka) + p.s(28)
-	dr := RECT{r.Right - m - dw, r.Top + p.s(12), r.Right - m, r.Bottom - p.s(12)}
-	hover := a.dodajZonu(dr, zonaAzuriraj, 0, "", "")
-	ispuna := rgb(0x22, 0x36, 0x54)
-	if hover {
-		ispuna = rgb(0x2E, 0x48, 0x6E)
-	}
-	p.kutija(dr, p.s(6), ispuna, rgb(0x3A, 0x52, 0x76), true)
-	p.tekst(dugme, dr, fsZnacka, bojaPovrsina, DT_SINGLELINE|DT_VCENTER|DT_CENTER)
+	dr := a.dugmeZaglavlja(r.Right-m, dugme, zonaAzuriraj, false)
 
-	status := fmt.Sprintf("Baza od %s  ·  verzija %d", baza.FormatDatuma(b.Datum), b.Verzija)
 	poruka, boja := a.statusPoruka()
+	status := fmt.Sprintf("Baza od %s  ·  verzija %d", baza.FormatDatuma(b.Datum), b.Verzija)
+	infoW := p.sirinaTeksta("Informacije", fsZnacka) + p.s(28)
+	naslov := "Šifrarnik za uplate novčanih kazni u Bosni i Hercegovini"
+	// Na uskom prozoru status se skraćuje da naslov ostane čitljiv.
+	potrebno := p.sirinaTeksta(naslov, fsAppNaslov) + p.s(24) + infoW + p.s(16) +
+		p.sirinaTeksta(status, fsAppMali) + p.s(36) + p.sirinaTeksta(poruka, fsAppMali) + p.s(16)
+	if x+potrebno > dr.Left {
+		status = fmt.Sprintf("v%d", b.Verzija)
+	}
 	sx := dr.Left - p.s(16)
 	pw := p.sirinaTeksta(poruka, fsAppMali)
 	p.tekst(poruka, RECT{sx - pw, r.Top, sx, r.Bottom}, fsAppMali, bojaZaglTekst2, DT_SINGLELINE|DT_VCENTER|DT_RIGHT)
@@ -121,6 +121,28 @@ func (a *aplikacija) crtajZaglavlje() {
 	sw := p.sirinaTeksta(status, fsAppMali)
 	sx2 := tacka.Left - p.s(14)
 	p.tekst(status, RECT{sx2 - sw, r.Top, sx2, r.Bottom}, fsAppMali, bojaPovrsina, DT_SINGLELINE|DT_VCENTER|DT_RIGHT)
+
+	ir := a.dugmeZaglavlja(sx2-sw-p.s(16), "Informacije", zonaInfo, a.infoOtvoren)
+
+	p.tekst(naslov, RECT{x, r.Top, ir.Left - p.s(20), r.Bottom}, fsAppNaslov, bojaPovrsina, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
+}
+
+// dugmeZaglavlja crta dugme u plavoj traci čija je desna ivica na x.
+func (a *aplikacija) dugmeZaglavlja(desno int32, tekst string, v vrstaZone, aktivno bool) RECT {
+	p, r := a.p, a.rZagl
+	w := p.sirinaTeksta(tekst, fsZnacka) + p.s(28)
+	dr := RECT{desno - w, r.Top + p.s(12), desno, r.Bottom - p.s(12)}
+	hover := a.dodajZonu(dr, v, 0, "", "")
+	ispuna := rgb(0x22, 0x36, 0x54)
+	switch {
+	case aktivno:
+		ispuna = akcentFBiH.jaka
+	case hover:
+		ispuna = rgb(0x2E, 0x48, 0x6E)
+	}
+	p.kutija(dr, p.s(6), ispuna, rgb(0x3A, 0x52, 0x76), true)
+	p.tekst(tekst, dr, fsZnacka, bojaPovrsina, DT_SINGLELINE|DT_VCENTER|DT_CENTER)
+	return dr
 }
 
 func (a *aplikacija) statusPoruka() (string, uint32) {
@@ -214,7 +236,11 @@ func (a *aplikacija) crtajListu() {
 		// oznaka entiteta desno
 		zn := kratkoEntitet(u.Entitet)
 		zw := p.sirinaTeksta(zn, fsZnacka) + p.s(14)
-		zr := RECT{red.Right - p.s(10) - zw, red.Top + p.s(11), red.Right - p.s(10), red.Top + p.s(11) + p.s(22)}
+		zy := red.Top + p.s(11)
+		if u.Podnaslov == "" {
+			zy = red.Top + (red.H()-p.s(22))/2
+		}
+		zr := RECT{red.Right - p.s(10) - zw, zy, red.Right - p.s(10), zy + p.s(22)}
 		zisp := akc.svijetla
 		if izabran {
 			zisp = bojaPovrsina
@@ -223,8 +249,17 @@ func (a *aplikacija) crtajListu() {
 		p.tekst(zn, zr, fsZnacka, akc.jaka, DT_SINGLELINE|DT_VCENTER|DT_CENTER)
 
 		tx := red.Left + p.s(16)
-		p.tekst(u.Naziv, RECT{tx, red.Top + p.s(8), zr.Left - p.s(8), red.Top + p.s(32)}, fsListaNaziv, bojaTekst, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
-		p.tekst(u.Podnaslov, RECT{tx, red.Top + p.s(32), red.Right - p.s(10), red.Bottom - p.s(6)}, fsListaPod, bojaTekst2, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
+		// Dugi nazivi (kantoni) se prvo malo smanje, pa tek onda skraćuju.
+		fn := fsListaNaziv
+		for fn.visina > 14 && p.sirinaTeksta(u.Naziv, fn) > zr.Left-p.s(8)-tx {
+			fn.visina--
+		}
+		if u.Podnaslov == "" {
+			p.tekst(u.Naziv, RECT{tx, red.Top, zr.Left - p.s(8), red.Bottom}, fn, bojaTekst, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
+		} else {
+			p.tekst(u.Naziv, RECT{tx, red.Top + p.s(8), zr.Left - p.s(8), red.Top + p.s(32)}, fn, bojaTekst, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
+			p.tekst(u.Podnaslov, RECT{tx, red.Top + p.s(32), red.Right - p.s(10), red.Bottom - p.s(6)}, fsListaPod, bojaTekst2, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
+		}
 	}
 	a.crtajKlizac(r, a.listaScroll, a.listaSadrzaj)
 }
@@ -253,16 +288,39 @@ func (a *aplikacija) crtajDetalje() {
 		p.tekst("Izaberite unos sa lijeve strane.", r, fsPodnaslov, bojaTekst3, DT_SINGLELINE|DT_VCENTER|DT_CENTER)
 		return
 	}
+	a.crtajPrikaz(r, &a.prikaz, &a.detaljScroll, &a.detaljSadrzaj)
+}
+
+// crtajInformacije crta panel "Informacije" preko liste i detalja.
+func (a *aplikacija) crtajInformacije() {
+	p, r := a.p, a.rInfo()
+	p.kutija(r, p.s(10), bojaPovrsina, bojaRub, true)
+	a.crtajPrikaz(r, &a.infoPrikaz, &a.infoScroll, &a.infoSadrzaj)
+	// dugme × za zatvaranje (Esc ili kucanje također zatvara)
+	xr := RECT{r.Right - p.s(46), r.Top + p.s(14), r.Right - p.s(14), r.Top + p.s(46)}
+	boja := bojaTekst3
+	if a.dodajZonu(xr, zonaZatvoriInfo, 0, "", "") {
+		p.kutija(xr, p.s(16), bojaHover, 0, false)
+		boja = bojaTekst
+	}
+	cx, cy, d := xr.Left+xr.W()/2, xr.Top+xr.H()/2, p.s(7)
+	p.linija(cx-d, cy-d, cx+d, cy+d, boja, p.s(2))
+	p.linija(cx+d, cy-d, cx-d, cy+d, boja, p.s(2))
+}
+
+// crtajPrikaz crta jedan prikaz (naslov, značke, napomene, kartice, tabele)
+// u panelu r sa zadatim pomakom; pamti visinu sadržaja za klizanje.
+func (a *aplikacija) crtajPrikaz(r RECT, pr *baza.Prikaz, scroll, sadrzaj *int32) {
+	p := a.p
 	unutra := RECT{r.Left + 1, r.Top + 1, r.Right - 1, r.Bottom - 1}
 	a.postaviKlip(unutra)
 	defer a.skiniKlip()
 
-	pr := &a.prikaz
 	akc := akcentZa(pr.Entitet)
 	pad := p.s(26)
 	x := r.Left + pad
 	w := r.W() - 2*pad
-	y := r.Top + p.s(20) - a.detaljScroll
+	y := r.Top + p.s(20) - *scroll
 
 	// Naslov + značke u istom redu (ako stanu).
 	th := p.visinaReda(fsNaslov)
@@ -277,7 +335,7 @@ func (a *aplikacija) crtajDetalje() {
 		znackeW += p.sirinaTeksta(z, fsZnacka) + p.s(20) + p.s(8)
 	}
 	zx, zy := x+nw+p.s(16), y+(th-zh)/2+p.s(2)
-	if zx+znackeW > x+w {
+	if zx+znackeW > x+w-p.s(40) {
 		zx, zy = x, y+th+p.s(6)
 		y += zh + p.s(8)
 	}
@@ -304,7 +362,7 @@ func (a *aplikacija) crtajDetalje() {
 	}
 	y += p.s(8)
 
-	if len(pr.Kartice) > 1 {
+	if len(pr.Kartice) > 1 && pr.Entitet != baza.EntitetBiH {
 		p.tekst("KO JE IZDAO PREKRŠAJNI NALOG?", RECT{x, y, x + w, y + p.s(20)}, fsOznakaPolj, bojaTekst3, DT_SINGLELINE)
 		y += p.s(24)
 	}
@@ -327,13 +385,13 @@ func (a *aplikacija) crtajDetalje() {
 		}
 	}
 	y += p.s(20)
-	a.detaljSadrzaj = y + a.detaljScroll - r.Top
-	if max := a.detaljSadrzaj - r.H(); a.detaljScroll > max && max >= 0 {
+	*sadrzaj = y + *scroll - r.Top
+	if max := *sadrzaj - r.H(); *scroll > max && max >= 0 {
 		// sadržaj se smanjio (npr. širi prozor) – vrati pomak u granice
-		a.detaljScroll = max
+		*scroll = max
 		invalidate(a.hwnd)
 	}
-	a.crtajKlizac(r, a.detaljScroll, a.detaljSadrzaj)
+	a.crtajKlizac(r, *scroll, *sadrzaj)
 }
 
 // crtajNapomenu crta pasus; upozorenja u žutoj kutiji. Vraća visinu.
@@ -380,17 +438,25 @@ func (a *aplikacija) crtajKartice(x, y, w int32, kartice []baza.Kartica, akc akc
 		}
 		var vis int32
 		for j := i; j < kraj; j++ {
-			if h := a.crtajKarticu(0, 0, kw, 0, &kartice[j], akc, false); h > vis {
+			if h := a.crtajKarticu(0, 0, kw, 0, &kartice[j], akcentKartice(&kartice[j], akc), false); h > vis {
 				vis = h
 			}
 		}
 		for j := i; j < kraj; j++ {
 			kx := x + int32(j-i)*(kw+razmak)
-			a.crtajKarticu(kx, y, kw, vis, &kartice[j], akc, true)
+			a.crtajKarticu(kx, y, kw, vis, &kartice[j], akcentKartice(&kartice[j], akc), true)
 		}
 		y += vis + razmak
 	}
 	return y - razmak
+}
+
+// akcentKartice: kartica sa vlastitim entitetom (Informacije) ima njegovu boju.
+func akcentKartice(k *baza.Kartica, podrazumijevani akcent) akcent {
+	if k.Entitet != baza.EntitetBiH {
+		return akcentZa(k.Entitet)
+	}
+	return podrazumijevani
 }
 
 // crtajKarticu crta jednu uplatnicu. Sa crtaj=false samo mjeri visinu.
@@ -597,12 +663,27 @@ func (a *aplikacija) crtajTabelu(x, y, w int32, t baza.Tabela) int32 {
 	return y - y0
 }
 
+// upozorenjeNalog stoji u donjoj traci, uvijek vidljivo.
+const upozorenjeNalog = "Ako se podaci na prekršajnom nalogu razlikuju od ovih podataka, uvijek važi nalog."
+
 func (a *aplikacija) crtajPodnozje() {
 	p, r := a.p, a.rPodn
 	m := p.s(22)
-	savjet := "↑ ↓  izbor rezultata     ·     Esc  briše pretragu     ·     klik na vrijednost  =  kopiraj     ·     F5  provjeri bazu"
-	p.tekst(savjet, RECT{m, r.Top, r.Right - p.s(200), r.Bottom}, fsMali, bojaTekst3, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
-	p.tekst("Aplikacija "+verzijaAplikacije, RECT{r.Right - p.s(220), r.Top, r.Right - m, r.Bottom}, fsMali, bojaTekst3, DT_SINGLELINE|DT_VCENTER|DT_RIGHT)
+	verzija := "Aplikacija " + verzijaAplikacije
+	desno := r.Right - m - p.sirinaTeksta(verzija, fsMali) - p.s(24)
+	p.tekst(verzija, RECT{desno, r.Top, r.Right - m, r.Bottom}, fsMali, bojaTekst3, DT_SINGLELINE|DT_VCENTER|DT_RIGHT)
+
+	savjet := "↑ ↓  izbor   ·   Esc  briše pretragu   ·   klik na vrijednost = kopiraj   ·   F1  informacije   ·   F5  ažuriraj bazu"
+	ikona := p.s(22)
+	uw := p.sirinaTeksta(upozorenjeNalog, fsZnacka)
+	if m+p.sirinaTeksta(savjet, fsMali)+p.s(24)+ikona+uw > desno {
+		savjet = "↑ ↓   ·   Esc   ·   klik = kopiraj   ·   F1   ·   F5"
+	}
+	sw := p.sirinaTeksta(savjet, fsMali)
+	p.tekst(savjet, RECT{m, r.Top, m + sw, r.Bottom}, fsMali, bojaTekst3, DT_SINGLELINE|DT_VCENTER)
+	x := m + sw + p.s(24)
+	p.upozorenjeIkona(x, r.Top+(r.H()-p.s(14))/2, bojaUpozTekst)
+	p.tekst(upozorenjeNalog, RECT{x + ikona, r.Top, desno - p.s(12), r.Bottom}, fsZnacka, bojaUpozTekst, DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS)
 }
 
 func (a *aplikacija) crtajToast() {

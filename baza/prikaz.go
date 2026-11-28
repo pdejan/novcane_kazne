@@ -26,8 +26,10 @@ type Napomena struct {
 
 // Kartica je jedna kompletna uplatnica za jedan slučaj (ko je izdao nalog).
 type Kartica struct {
+	// Entitet kartice za boju; EntitetBiH (nula) znači boju cijelog prikaza.
+	Entitet  Entitet
 	Naslov   string // ko je izdao nalog, npr. "Kantonalni organ"
-	Opis     string // primjeri organa
+	Opis     string // najčešći primjeri takvih kazni
 	Primalac string
 	Polja    []Polje
 	// Ostali računi na koje se može uplatiti isto (RS: bilo koja od 8 banaka).
@@ -77,21 +79,26 @@ func KopijaRacuna(r string) string { return Cifre(r) }
 // Prikazi priprema prikaz za unos.
 func (b *Baza) Prikazi(u *Unos) Prikaz {
 	switch u.Vrsta {
-	case UnosFederacija:
-		return b.prikazFederacija()
-	case UnosRSOpste:
-		return b.prikazRSOpste()
 	case UnosBrcko:
 		return b.prikazBrcko()
 	case UnosKanton:
 		return b.prikazKanton(u.kanton)
 	case UnosOpstinaFBiH:
 		return b.prikazOpstinaFBiH(u.kanton, u.opstina)
-	case UnosOpstinaRS:
-		return b.prikazOpstinaRS(u.rsOp)
 	}
-	return b.prikazVodic()
+	return b.prikazOpstinaRS(u.rsOp)
 }
+
+// Najčešći primjeri kazni po organu koji izdaje nalog, da službenik odmah
+// prepozna o čemu se radi. Nalog uvijek ima prednost.
+const (
+	primjerKanton    = "Npr. brzina, pojas, mobitel, alkohol (saobraćajna policija kantona) i kantonalne inspekcije"
+	primjerFederacij = "Npr. federalne inspekcije (tržišna, radna, sanitarna) i Federalna uprava policije"
+	primjerOpstinaFB = "Npr. nepropisno parkiranje, smeće, komunalni red (komunalna policija i opštinske službe)"
+	primjerRSZakon   = "Npr. brzina, pojas, mobitel, alkohol (policija RS) i republičke inspekcije"
+	primjerRSOpstina = "Npr. nepropisno parkiranje, smeće, komunalni red (komunalna policija)"
+	primjerBrcko     = "Npr. saobraćajne kazne Policije BD, inspekcije i komunalni red"
+)
 
 func poljeRacun(racun, banka string) Polje {
 	return Polje{Oznaka: oznRacun, Vrijednost: racun, Opis: banka, Kopija: KopijaRacuna(racun)}
@@ -129,7 +136,7 @@ func (b *Baza) poljeOpstinaFBiH(o *OpstinaFBiH) Polje {
 func (b *Baza) karticaKanton(k *Kanton, o *OpstinaFBiH) Kartica {
 	return Kartica{
 		Naslov:   "Kantonalni organ",
-		Opis:     "Kantonalna policija (MUP), kantonalne inspekcije i službe",
+		Opis:     primjerKanton,
 		Primalac: "Budžet: " + k.Naziv,
 		Polja: []Polje{
 			poljeRacun(k.Racun, k.Banka),
@@ -145,7 +152,7 @@ func (b *Baza) karticaFederacija(o *OpstinaFBiH) Kartica {
 	f := b.FBiH.Federacija
 	return Kartica{
 		Naslov:   "Federalni organ",
-		Opis:     "Federalna uprava policije (FUP), federalne inspekcije",
+		Opis:     primjerFederacij,
 		Primalac: f.Naziv,
 		Polja: []Polje{
 			poljeRacun(f.Racun, f.Banka),
@@ -160,7 +167,7 @@ func (b *Baza) karticaFederacija(o *OpstinaFBiH) Kartica {
 func (b *Baza) karticaOpstinaFBiH(o *OpstinaFBiH) Kartica {
 	return Kartica{
 		Naslov:   "Opštinski organ",
-		Opis:     "Komunalna policija, opštinske inspekcije i službe",
+		Opis:     primjerOpstinaFB,
 		Primalac: "Budžet: " + o.Naziv,
 		Polja: []Polje{
 			poljeRacun(o.Racun, o.Banka),
@@ -224,28 +231,23 @@ func (b *Baza) prikazOpstinaFBiH(k *Kanton, o *OpstinaFBiH) Prikaz {
 	if o.Sifra != "" {
 		p.Oznake = append(p.Oznake, "Šifra opštine "+o.Sifra)
 	}
-	p.Uvod = []Napomena{{Tekst: b.Napomene.OpstinaFBiH}}
+	if o.Napomena != "" {
+		p.Uvod = []Napomena{{Tekst: o.Napomena, Upozorenje: true}}
+	}
 	if o.Sifra == "" {
-		// Grad Sarajevo: nema šifru, samo opštinske kazne Grada idu na njegov račun.
+		// Grad Sarajevo: nema šifru, samo kazne službi Grada idu na njegov račun.
 		kart := b.karticaOpstinaFBiH(o)
 		kart.Naslov = "Organ grada"
-		kart.Opis = "Kazne koje izriču službe grada"
+		kart.Opis = "Kazne koje izriču službe Grada (npr. po gradskim propisima o komunalnom redu)"
 		p.Kartice = []Kartica{kart}
-		if o.Napomena != "" {
-			p.Uvod = append(p.Uvod, Napomena{Tekst: o.Napomena, Upozorenje: true})
-		}
 		if len(o.Sastav) > 0 {
 			p.Tabele = []Tabela{b.tabelaSastavaFBiH(k, o)}
 		} else {
 			p.Tabele = []Tabela{b.tabelaOpstinaKantona(k)}
 		}
-	} else {
-		p.Kartice = []Kartica{b.karticaKanton(k, o), b.karticaFederacija(o), b.karticaOpstinaFBiH(o)}
-		if o.Napomena != "" {
-			p.Uvod = append(p.Uvod, Napomena{Tekst: o.Napomena, Upozorenje: true})
-		}
+		return p
 	}
-	p.Dodatak = []Napomena{{Tekst: b.Napomene.NivoFBiH}, {Tekst: b.Napomene.NalogVazi, Upozorenje: true}}
+	p.Kartice = []Kartica{b.karticaKanton(k, o), b.karticaFederacija(o), b.karticaOpstinaFBiH(o)}
 	return p
 }
 
@@ -255,23 +257,8 @@ func (b *Baza) prikazKanton(k *Kanton) Prikaz {
 		Podnaslov: "Federacija BiH · budžet kantona",
 		Entitet:   EntitetFBiH,
 		Oznake:    []string{"FBiH", "Kanton " + k.Oznaka},
-		Uvod: []Napomena{{Tekst: "Kazne po nalozima kantonalnih organa (kantonalni MUP, kantonalne inspekcije). " +
-			b.Napomene.OpstinaFBiH}},
-		Kartice: []Kartica{b.karticaKanton(k, nil)},
-		Tabele:  []Tabela{b.tabelaOpstinaKantona(k)},
-		Dodatak: []Napomena{{Tekst: b.Napomene.NivoFBiH}, {Tekst: b.Napomene.NalogVazi, Upozorenje: true}},
-	}
-}
-
-func (b *Baza) prikazFederacija() Prikaz {
-	return Prikaz{
-		Naslov:    b.FBiH.Federacija.Naziv,
-		Podnaslov: "Nalog izdao federalni organ (FUP, federalne inspekcije)",
-		Entitet:   EntitetFBiH,
-		Oznake:    []string{"FBiH", "Vrsta prihoda " + b.FBiH.Federacija.VrstaPrihoda},
-		Uvod:      []Napomena{{Tekst: b.Napomene.OpstinaFBiH}},
-		Kartice:   []Kartica{b.karticaFederacija(nil)},
-		Dodatak:   []Napomena{{Tekst: b.Napomene.NivoFBiH}, {Tekst: b.Napomene.NalogVazi, Upozorenje: true}},
+		Kartice:   []Kartica{b.karticaKanton(k, nil)},
+		Tabele:    []Tabela{b.tabelaOpstinaKantona(k)},
 	}
 }
 
@@ -290,7 +277,7 @@ func (b *Baza) karticaRSZakon(o *OpstinaRS) Kartica {
 	r := b.RS
 	prvi := r.Racuni[0]
 	opst := Polje{Oznaka: oznOpstina, Vrijednost: "Prebivalište uplatioca",
-		Opis: "Šifra opštine prebivališta/sjedišta uplatioca (vidi tabelu)", Upozorenje: true}
+		Opis: "Šifra opštine prebivališta/sjedišta uplatioca – potražite opštinu", Upozorenje: true}
 	if o != nil {
 		opst = Polje{Oznaka: oznOpstina, Vrijednost: o.Sifra, Kopija: o.Sifra, Upozorenje: true,
 			Opis: o.Naziv + " · prebivalište/sjedište uplatioca. Ako je šifra odštampana na nalogu, upisati nju."}
@@ -299,7 +286,7 @@ func (b *Baza) karticaRSZakon(o *OpstinaRS) Kartica {
 	racun.Opis = prvi.Banka + " – ili bilo koji račun ispod"
 	return Kartica{
 		Naslov:   "Republički organ",
-		Opis:     "MUP RS, republičke inspekcije i drugi republički organi (prekršaji propisani zakonom)",
+		Opis:     primjerRSZakon,
 		Primalac: "Budžet Republike Srpske",
 		Polja: []Polje{
 			racun,
@@ -318,7 +305,7 @@ func (b *Baza) karticaRSOpstina(o *OpstinaRS) Kartica {
 	opst := poljeKod(oznOpstina, o.Sifra, o.Naziv)
 	return Kartica{
 		Naslov:   "Opštinski / gradski organ",
-		Opis:     "Prekršaji propisani aktom skupštine opštine ili grada",
+		Opis:     primjerRSOpstina,
 		Primalac: "Budžet: " + o.Naziv,
 		Polja: []Polje{
 			{Oznaka: oznRacun, Vrijednost: "Sa naloga", Opis: "Račun javnih prihoda opštine/grada – objavljuje ga opština", Upozorenje: true},
@@ -328,22 +315,6 @@ func (b *Baza) karticaRSOpstina(o *OpstinaRS) Kartica {
 			poljeUputa(oznPoziv, "Sa naloga", r.PozivNaBroj),
 		},
 	}
-}
-
-func (b *Baza) tabelaSifreRS() Tabela {
-	t := Tabela{
-		Naslov: "Šifre opština i gradova u RS",
-		Kolone: []string{"Opština / grad", "Šifra"},
-		Sirine: []int{70, 30},
-	}
-	for _, o := range b.RS.Opstine {
-		naziv := o.Naziv
-		if o.Grad {
-			naziv += " (grad)"
-		}
-		t.Redovi = append(t.Redovi, []Celija{{Tekst: naziv, Idi: o.Naziv}, {Tekst: o.Sifra, Kopija: o.Sifra, Mono: true}})
-	}
-	return t
 }
 
 func (b *Baza) tabelaVrsteRS() Tabela {
@@ -375,28 +346,23 @@ func (b *Baza) tabelaSastavaRS(grad *OpstinaRS) Tabela {
 
 func (b *Baza) prikazGradRS(o *OpstinaRS) Prikaz {
 	zakon := b.karticaRSZakon(nil)
+	zakon.Polja[2].Opis = "Šifra opštine prebivališta/sjedišta uplatioca (vidi tabelu)"
 	grad := b.karticaRSOpstina(o)
 	grad.Naslov = "Gradski organ"
-	grad.Opis = "Prekršaji propisani aktom skupštine grada"
+	grad.Opis = "Kazne po odlukama Grada (npr. komunalni red)"
 	grad.Polja[2] = Polje{Oznaka: oznOpstina, Vrijednost: "Prebivalište uplatioca",
 		Opis: "Šifra opštine prebivališta/sjedišta uplatioca (vidi tabelu)", Upozorenje: true}
-	uvod := []Napomena{{Tekst: b.Napomene.OpstinaRS, Upozorenje: true}}
-	if o.Napomena != "" {
-		uvod = append(uvod, Napomena{Tekst: o.Napomena, Upozorenje: true})
-	}
-	return Prikaz{
+	p := Prikaz{
 		Naslov:  o.Naziv,
 		Entitet: EntitetRS,
 		Oznake:  []string{"RS", "Grad", "Bez vlastite šifre"},
-		Uvod:    uvod,
 		Kartice: []Kartica{zakon, grad},
 		Tabele:  []Tabela{b.tabelaSastavaRS(o)},
-		Dodatak: []Napomena{
-			{Tekst: b.Napomene.RSSifarnik},
-			{Tekst: b.Napomene.RSOpstinskiRacun},
-			{Tekst: b.Napomene.NalogVazi, Upozorenje: true},
-		},
 	}
+	if o.Napomena != "" {
+		p.Uvod = []Napomena{{Tekst: o.Napomena, Upozorenje: true}}
+	}
+	return p
 }
 
 func (b *Baza) prikazOpstinaRS(o *OpstinaRS) Prikaz {
@@ -411,37 +377,11 @@ func (b *Baza) prikazOpstinaRS(o *OpstinaRS) Prikaz {
 		Naslov:  o.Naziv,
 		Entitet: EntitetRS,
 		Oznake:  oznake,
-		Uvod:    []Napomena{{Tekst: b.Napomene.OpstinaRS, Upozorenje: true}},
 		Kartice: []Kartica{b.karticaRSZakon(o), b.karticaRSOpstina(o)},
-		Dodatak: []Napomena{
-			{Tekst: b.Napomene.RSSifarnik},
-			{Tekst: b.Napomene.RSOpstinskiRacun},
-			{Tekst: b.Napomene.NalogVazi, Upozorenje: true},
-		},
 	}
 }
 
-func (b *Baza) prikazRSOpste() Prikaz {
-	return Prikaz{
-		Naslov:    "Budžet Republike Srpske",
-		Podnaslov: "Kazne po nalozima MUP-a RS, inspekcija i drugih republičkih organa",
-		Entitet:   EntitetRS,
-		Oznake:    []string{"RS", "Vrsta prihoda " + b.RS.VrstaZakon},
-		Uvod: []Napomena{
-			{Tekst: "U RS nema posebnih računa po opštinama za ove kazne: može se uplatiti na bilo koji od računa javnih prihoda RS."},
-			{Tekst: b.Napomene.OpstinaRS, Upozorenje: true},
-		},
-		Kartice: []Kartica{b.karticaRSZakon(nil)},
-		Tabele:  []Tabela{b.tabelaVrsteRS(), b.tabelaSifreRS()},
-		Dodatak: []Napomena{
-			{Tekst: b.Napomene.RSSifarnik},
-			{Tekst: b.Napomene.RSOpstinskiRacun},
-			{Tekst: b.Napomene.NalogVazi, Upozorenje: true},
-		},
-	}
-}
-
-func (b *Baza) prikazBrcko() Prikaz {
+func (b *Baza) karticaBrcko() Kartica {
 	d := b.Brcko
 	racun := Polje{Oznaka: oznRacun, Vrijednost: "Sa naloga", Opis: "Depozitni račun Trezora za neporezne prihode", Upozorenje: true}
 	if d.Racun != "" {
@@ -452,9 +392,9 @@ func (b *Baza) prikazBrcko() Prikaz {
 			racun.Opis = d.Banka + ". " + d.RacunUpozorenje
 		}
 	}
-	k := Kartica{
+	return Kartica{
 		Naslov:   "Policija BD i organi Distrikta",
-		Opis:     "Sve kazne su prihod budžeta Distrikta",
+		Opis:     primjerBrcko,
 		Primalac: "Budžet Brčko distrikta BiH",
 		Polja: []Polje{
 			racun,
@@ -464,42 +404,57 @@ func (b *Baza) prikazBrcko() Prikaz {
 			poljeUputa(oznPoziv, "Sa naloga", d.PozivNaBroj),
 		},
 	}
+}
+
+func (b *Baza) tabelaOstaleVrsteBD() Tabela {
 	t := Tabela{Naslov: "Ostale vrste prihoda – Brčko distrikt", Kolone: []string{"Vrsta", "Opis"}, Sirine: []int{20, 80}}
-	for _, v := range d.OstaleVrste {
+	for _, v := range b.Brcko.OstaleVrste {
 		t.Redovi = append(t.Redovi, []Celija{{Tekst: v.Sifra, Kopija: v.Sifra, Mono: true}, {Tekst: v.Opis}})
 	}
+	return t
+}
+
+func (b *Baza) prikazBrcko() Prikaz {
+	d := b.Brcko
 	return Prikaz{
 		Naslov:    d.Naziv,
 		Podnaslov: "Depozitni račun Trezora za prikupljanje neporeznih prihoda",
 		Entitet:   EntitetBD,
 		Oznake:    []string{"Brčko distrikt", "Opština " + d.Opstina},
-		Kartice:   []Kartica{k},
-		Tabele:    []Tabela{t},
-		Dodatak:   []Napomena{{Tekst: b.Napomene.NalogVazi, Upozorenje: true}},
+		Kartice:   []Kartica{b.karticaBrcko()},
+		Tabele:    []Tabela{b.tabelaOstaleVrsteBD()},
 	}
 }
 
-func (b *Baza) prikazVodic() Prikaz {
-	n := b.Napomene
+// Informacije je prikaz iza dugmeta "Informacije": osnovni podaci za uplatu
+// po nivoima vlasti (FBiH, RS, Brčko – svaka kartica u boji svog entiteta)
+// i izvori podataka na dnu.
+func (b *Baza) Informacije() Prikaz {
+	fed := b.karticaFederacija(nil)
+	fed.Entitet = EntitetFBiH
+	fed.Naslov = "Federacija BiH – federalni organ"
+	rs := b.karticaRSZakon(nil)
+	rs.Entitet = EntitetRS
+	rs.Naslov = "Republika Srpska – republički organ"
+	bd := b.karticaBrcko()
+	bd.Entitet = EntitetBD
+	bd.Naslov = "Brčko distrikt BiH"
+
 	p := Prikaz{
-		Naslov:    "Kako popuniti uplatnicu",
+		Naslov:    "Informacije",
 		Podnaslov: b.Uskladjeno,
 		Entitet:   EntitetBiH,
 		Oznake:    []string{"Baza " + FormatDatuma(b.Datum), fmt.Sprintf("Verzija %d", b.Verzija)},
-		Uvod: []Napomena{
-			{Tekst: "Upišite opštinu, grad, kanton, šifru opštine ili dio računa u polje za pretragu. " +
-				"Za svaku opštinu dobijate gotove uplatnice za svaki organ koji može izdati nalog. Klik na vrijednost je kopira."},
-			{Tekst: "Federacija BiH: " + n.NivoFBiH},
-			{Tekst: n.OpstinaFBiH, Upozorenje: true},
-			{Tekst: "Republika Srpska: " + n.OpstinaRS, Upozorenje: true},
-			{Tekst: n.RSSifarnik},
-			{Tekst: n.RSOpstinskiRacun},
-			{Tekst: n.Zaostale},
-			{Tekst: n.NalogVazi, Upozorenje: true},
-		},
+		Uvod: []Napomena{{Tekst: "Osnovni podaci za uplatu po nivoima vlasti. Za kantonalne i opštinske kazne " +
+			"potražite opštinu ili kanton u polju za pretragu."}},
+		Kartice: []Kartica{fed, rs, bd},
+		Tabele:  []Tabela{b.tabelaVrsteRS(), b.tabelaOstaleVrsteBD()},
 	}
-	for _, iz := range b.Izvori {
-		p.Dodatak = append(p.Dodatak, Napomena{Tekst: iz})
+	if len(b.Izvori) > 0 {
+		p.Dodatak = append(p.Dodatak, Napomena{Tekst: "Izvori podataka:"})
+		for _, iz := range b.Izvori {
+			p.Dodatak = append(p.Dodatak, Napomena{Tekst: iz})
+		}
 	}
 	return p
 }

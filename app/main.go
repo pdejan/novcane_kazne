@@ -22,7 +22,7 @@ import (
 // verzijaAplikacije se postavlja pri buildu: -ldflags "-X main.verzijaAplikacije=1.2.3"
 var verzijaAplikacije = "razvojna"
 
-const nazivAplikacije = "Uplate novčanih kazni BiH"
+const nazivAplikacije = "Novčane kazne BiH"
 
 func init() {
 	// Win32 GUI mora raditi na jednoj OS niti.
@@ -179,6 +179,9 @@ func (a *aplikacija) zavrsiProvjeru() {
 		a.stanje.PosljednjaProvjera = danas
 		a.prikaziToast(fmt.Sprintf("Baza je ažurirana – podaci od %s", baza.FormatDatuma(r.rez.Baza.Datum)), false)
 		a.osvjeziPretragu(true)
+		if a.infoOtvoren {
+			a.infoPrikaz = r.rez.Baza.Informacije()
+		}
 	default:
 		a.azStanje = azAzurno
 		a.azPoruka = "Baza je ažurna"
