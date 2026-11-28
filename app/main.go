@@ -22,7 +22,7 @@ import (
 // verzijaAplikacije se postavlja pri buildu: -ldflags "-X main.verzijaAplikacije=1.2.3"
 var verzijaAplikacije = "razvojna"
 
-const nazivAplikacije = "Uplate novčanih kazni BiH"
+const nazivAplikacije = "Novčane kazne BiH"
 
 func init() {
 	// Win32 GUI mora raditi na jednoj OS niti.
