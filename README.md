@@ -1,6 +1,6 @@
 <p align="center"><img src="winres/ikona.png" width="96" alt="ikona"></p>
 
-# Uplate novčanih kazni BiH (Windows aplikacija)
+# Novčane kazne BiH (Windows aplikacija)
 
 **Šifrarnik za uplate novčanih kazni u BiH** je mala Windows aplikacija za šalterske službenike koja na osnovu opštine, grada ili kantona odmah prikazuje sve potrebne podatke za popunjavanje uplatnice za novčanu kaznu po prekršajnom nalogu u **Federaciji BiH, Republici Srpskoj i Brčko distriktu.**
 
