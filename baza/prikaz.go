@@ -3,7 +3,6 @@ package baza
 import (
 	"fmt"
 	"strings"
-	"time"
 )
 
 // Prikaz je sve što GUI treba da iscrta za jedan izabrani unos. Sva logika
@@ -194,6 +193,28 @@ func (b *Baza) tabelaOpstinaKantona(k *Kanton) Tabela {
 	return t
 }
 
+// tabelaSastavaFBiH prikazuje opštine koje čine grad bez vlastite šifre.
+func (b *Baza) tabelaSastavaFBiH(k *Kanton, grad *OpstinaFBiH) Tabela {
+	t := Tabela{
+		Naslov: "Opštine – " + grad.Naziv + " (upisati šifru opštine)",
+		Kolone: []string{"Opština", "Šifra", "Račun opštine", "Banka"},
+		Sirine: []int{26, 12, 30, 32},
+	}
+	for _, ime := range grad.Sastav {
+		o := k.opstina(ime)
+		if o == nil {
+			continue
+		}
+		t.Redovi = append(t.Redovi, []Celija{
+			{Tekst: o.Naziv, Idi: o.Naziv},
+			{Tekst: o.Sifra, Kopija: o.Sifra, Mono: true},
+			{Tekst: o.Racun, Kopija: KopijaRacuna(o.Racun), Mono: true},
+			{Tekst: o.Banka},
+		})
+	}
+	return t
+}
+
 func (b *Baza) prikazOpstinaFBiH(k *Kanton, o *OpstinaFBiH) Prikaz {
 	p := Prikaz{
 		Naslov:  o.Naziv,
@@ -213,7 +234,11 @@ func (b *Baza) prikazOpstinaFBiH(k *Kanton, o *OpstinaFBiH) Prikaz {
 		if o.Napomena != "" {
 			p.Uvod = append(p.Uvod, Napomena{Tekst: o.Napomena, Upozorenje: true})
 		}
-		p.Tabele = []Tabela{b.tabelaOpstinaKantona(k)}
+		if len(o.Sastav) > 0 {
+			p.Tabele = []Tabela{b.tabelaSastavaFBiH(k, o)}
+		} else {
+			p.Tabele = []Tabela{b.tabelaOpstinaKantona(k)}
+		}
 	} else {
 		p.Kartice = []Kartica{b.karticaKanton(k, o), b.karticaFederacija(o), b.karticaOpstinaFBiH(o)}
 		if o.Napomena != "" {
@@ -333,7 +358,51 @@ func (b *Baza) tabelaVrsteRS() Tabela {
 	return t
 }
 
+// tabelaSastavaRS prikazuje opštine koje čine RS grad bez vlastite šifre.
+func (b *Baza) tabelaSastavaRS(grad *OpstinaRS) Tabela {
+	t := Tabela{
+		Naslov: "Opštine – " + grad.Naziv + " (upisati šifru opštine prebivališta uplatioca)",
+		Kolone: []string{"Opština", "Šifra"},
+		Sirine: []int{70, 30},
+	}
+	for _, ime := range grad.Sastav {
+		if o := b.opstinaRS(ime); o != nil {
+			t.Redovi = append(t.Redovi, []Celija{{Tekst: o.Naziv, Idi: o.Naziv}, {Tekst: o.Sifra, Kopija: o.Sifra, Mono: true}})
+		}
+	}
+	return t
+}
+
+func (b *Baza) prikazGradRS(o *OpstinaRS) Prikaz {
+	zakon := b.karticaRSZakon(nil)
+	grad := b.karticaRSOpstina(o)
+	grad.Naslov = "Gradski organ"
+	grad.Opis = "Prekršaji propisani aktom skupštine grada"
+	grad.Polja[2] = Polje{Oznaka: oznOpstina, Vrijednost: "Prebivalište uplatioca",
+		Opis: "Šifra opštine prebivališta/sjedišta uplatioca (vidi tabelu)", Upozorenje: true}
+	uvod := []Napomena{{Tekst: b.Napomene.OpstinaRS, Upozorenje: true}}
+	if o.Napomena != "" {
+		uvod = append(uvod, Napomena{Tekst: o.Napomena, Upozorenje: true})
+	}
+	return Prikaz{
+		Naslov:  o.Naziv,
+		Entitet: EntitetRS,
+		Oznake:  []string{"RS", "Grad", "Bez vlastite šifre"},
+		Uvod:    uvod,
+		Kartice: []Kartica{zakon, grad},
+		Tabele:  []Tabela{b.tabelaSastavaRS(o)},
+		Dodatak: []Napomena{
+			{Tekst: b.Napomene.RSSifarnik},
+			{Tekst: b.Napomene.RSOpstinskiRacun},
+			{Tekst: b.Napomene.NalogVazi, Upozorenje: true},
+		},
+	}
+}
+
 func (b *Baza) prikazOpstinaRS(o *OpstinaRS) Prikaz {
+	if o.Sifra == "" {
+		return b.prikazGradRS(o)
+	}
 	oznake := []string{"RS", "Šifra opštine " + o.Sifra}
 	if o.Grad {
 		oznake = []string{"RS", "Grad", "Šifra opštine " + o.Sifra}
@@ -432,17 +501,5 @@ func (b *Baza) prikazVodic() Prikaz {
 	for _, iz := range b.Izvori {
 		p.Dodatak = append(p.Dodatak, Napomena{Tekst: iz})
 	}
-	if b.SljedecaProvjera != "" {
-		p.Dodatak = append(p.Dodatak, Napomena{Tekst: "Sljedeća planirana provjera podataka: " + b.SljedecaProvjera})
-	}
 	return p
-}
-
-// FormatDatuma pretvara "2026-11-27" u "27.11.2026.".
-func FormatDatuma(iso string) string {
-	t, err := time.Parse("2006-01-02", iso)
-	if err != nil {
-		return iso
-	}
-	return t.Format("02.01.2006.")
 }

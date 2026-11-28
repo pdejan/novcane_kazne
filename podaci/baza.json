@@ -1,9 +1,8 @@
 {
   "format": 1,
-  "verzija": 1,
-  "datum": "2026-11-27",
+  "verzija": 2,
+  "datum": "28-11-2026",
   "uskladjeno": "Usklađeno sa važećim propisima – novembar 2026.",
-  "sljedeca_provjera": "januar 2027.",
   "fbih": {
     "budzetska_org": "0000000 ili 9999999",
     "poziv_na_broj": "10-cifreni JSB s prekršajnog naloga (modul 11)",
@@ -12,150 +11,600 @@
       "vrsta_prihoda": "723117",
       "banka": "Union banka d.d.",
       "racun": "102-050-0000106-698",
-      "alias": ["FUP", "federalna policija", "federalne inspekcije", "federalni organ", "FBiH budzet"]
+      "alias": [
+        "FUP",
+        "federalna policija",
+        "federalne inspekcije",
+        "federalni organ",
+        "FBiH budzet"
+      ]
     },
     "vrsta_kanton": "723123",
     "vrsta_opstina": "723133",
     "kantoni": [
       {
-        "oznaka": "K1", "naziv": "Unsko-sanski kanton", "alias": ["USK"],
-        "banka": "UniCredit Bank d.d.", "racun": "338-000-2210005-877",
+        "oznaka": "K1",
+        "naziv": "Unsko-sanski kanton",
+        "alias": ["USK"],
+        "banka": "UniCredit Bank d.d.",
+        "racun": "338-000-2210005-877",
         "opstine": [
-          {"naziv": "Bihać", "sifra": "003", "banka": "UniCredit Bank d.d.", "racun": "338-500-2200163-231"},
-          {"naziv": "Bosanska Krupa", "sifra": "008", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200041-552"},
-          {"naziv": "Bosanski Petrovac", "sifra": "011", "banka": "Bosna Bank International d.d.", "racun": "141-477-5320009-644"},
-          {"naziv": "Bužim", "sifra": "124", "banka": "Raiffeisen Bank d.d. BiH", "racun": "161-035-0017560-631"},
-          {"naziv": "Cazin", "sifra": "019", "banka": "Bosna Bank International d.d.", "racun": "141-411-0000539-571"},
-          {"naziv": "Ključ", "sifra": "048", "banka": "Sparkasse Bank d.d.", "racun": "199-044-0002050-484"},
-          {"naziv": "Sanski Most", "sifra": "076", "banka": "UniCredit Bank d.d.", "racun": "338-540-2200036-917"},
-          {"naziv": "Velika Kladuša", "sifra": "097", "banka": "MF banka a.d. Banja Luka", "racun": "572-496-0000056-066"}
+          {
+            "naziv": "Bihać",
+            "sifra": "01003",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-500-2200163-231"
+          },
+          {
+            "naziv": "Bosanska Krupa",
+            "sifra": "01008",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200041-552"
+          },
+          {
+            "naziv": "Bosanski Petrovac",
+            "sifra": "01011",
+            "banka": "Bosna Bank International d.d.",
+            "racun": "141-477-5320009-644"
+          },
+          {
+            "naziv": "Bužim",
+            "sifra": "01124",
+            "banka": "Raiffeisen Bank d.d. BiH",
+            "racun": "161-035-0017560-631"
+          },
+          {
+            "naziv": "Cazin",
+            "sifra": "01019",
+            "banka": "Bosna Bank International d.d.",
+            "racun": "141-411-0000539-571"
+          },
+          {
+            "naziv": "Ključ",
+            "sifra": "01048",
+            "banka": "Sparkasse Bank d.d.",
+            "racun": "199-044-0002050-484"
+          },
+          {
+            "naziv": "Sanski Most",
+            "sifra": "01076",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-540-2200036-917"
+          },
+          {
+            "naziv": "Velika Kladuša",
+            "sifra": "01097",
+            "banka": "MF banka a.d. Banja Luka",
+            "racun": "572-496-0000056-066"
+          }
         ]
       },
       {
-        "oznaka": "K2", "naziv": "Posavski kanton", "alias": ["PK", "Posavina"],
-        "banka": "UniCredit Bank d.d.", "racun": "338-000-2210457-121",
+        "oznaka": "K2",
+        "naziv": "Posavski kanton",
+        "alias": ["PK", "Posavina"],
+        "banka": "UniCredit Bank d.d.",
+        "racun": "338-000-2210457-121",
         "opstine": [
-          {"naziv": "Domaljevac-Šamac", "sifra": "012", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200031-755", "alias": ["Domaljevac"]},
-          {"naziv": "Odžak", "sifra": "066", "banka": "UniCredit Bank d.d.", "racun": "338-330-2200332-484"},
-          {"naziv": "Orašje", "sifra": "068", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200022-831"}
+          {
+            "naziv": "Domaljevac-Šamac",
+            "sifra": "01012",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200031-755",
+            "alias": ["Domaljevac"]
+          },
+          {
+            "naziv": "Odžak",
+            "sifra": "01066",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-330-2200332-484"
+          },
+          {
+            "naziv": "Orašje",
+            "sifra": "01068",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200022-831"
+          }
         ]
       },
       {
-        "oznaka": "K3", "naziv": "Tuzlanski kanton", "alias": ["TK"],
-        "banka": "NLB banka d.d.", "racun": "132-100-0256000-080",
+        "oznaka": "K3",
+        "naziv": "Tuzlanski kanton",
+        "alias": ["TK"],
+        "banka": "NLB banka d.d.",
+        "racun": "132-100-0256000-080",
         "opstine": [
-          {"naziv": "Banovići", "sifra": "001", "banka": "NLB banka d.d.", "racun": "132-130-0296100-059"},
-          {"naziv": "Čelić", "sifra": "056", "banka": "Sparkasse Bank d.d.", "racun": "199-050-0006489-589"},
-          {"naziv": "Doboj-Istok", "sifra": "128", "banka": "NLB banka d.d.", "racun": "132-280-0309230-874"},
-          {"naziv": "Gračanica", "sifra": "035", "banka": "NLB banka d.d.", "racun": "132-300-2027053-625"},
-          {"naziv": "Gradačac", "sifra": "036", "banka": "NLB banka d.d.", "racun": "132-190-0290000-087"},
-          {"naziv": "Kalesija", "sifra": "044", "banka": "NLB banka d.d.", "racun": "132-020-2029507-768"},
-          {"naziv": "Kladanj", "sifra": "047", "banka": "NLB banka d.d.", "racun": "132-160-0295000-064"},
-          {"naziv": "Lukavac", "sifra": "057", "banka": "ASA Banka d.d.", "racun": "134-401-0310001-206"},
-          {"naziv": "Sapna", "sifra": "138", "banka": "NLB banka d.d.", "racun": "132-290-0309208-559"},
-          {"naziv": "Srebrenik", "sifra": "085", "banka": "NLB banka d.d.", "racun": "132-150-0299280-097"},
-          {"naziv": "Teočak", "sifra": "142", "banka": "NLB banka d.d.", "racun": "132-270-0309269-485"},
-          {"naziv": "Tuzla", "sifra": "094", "banka": "NLB banka d.d.", "racun": "132-100-0185060-197"},
-          {"naziv": "Živinice", "sifra": "106", "banka": "ASA Banka d.d.", "racun": "134-001-0310001-309"}
+          {
+            "naziv": "Banovići",
+            "sifra": "01001",
+            "banka": "NLB banka d.d.",
+            "racun": "132-130-0296100-059"
+          },
+          {
+            "naziv": "Čelić",
+            "sifra": "01056",
+            "banka": "Sparkasse Bank d.d.",
+            "racun": "199-050-0006489-589"
+          },
+          {
+            "naziv": "Doboj-Istok",
+            "sifra": "01128",
+            "banka": "NLB banka d.d.",
+            "racun": "132-280-0309230-874"
+          },
+          {
+            "naziv": "Gračanica",
+            "sifra": "01035",
+            "banka": "NLB banka d.d.",
+            "racun": "132-300-2027053-625"
+          },
+          {
+            "naziv": "Gradačac",
+            "sifra": "01036",
+            "banka": "NLB banka d.d.",
+            "racun": "132-190-0290000-087"
+          },
+          {
+            "naziv": "Kalesija",
+            "sifra": "01044",
+            "banka": "NLB banka d.d.",
+            "racun": "132-020-2029507-768"
+          },
+          {
+            "naziv": "Kladanj",
+            "sifra": "01047",
+            "banka": "NLB banka d.d.",
+            "racun": "132-160-0295000-064"
+          },
+          {
+            "naziv": "Lukavac",
+            "sifra": "01057",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-401-0310001-206"
+          },
+          {
+            "naziv": "Sapna",
+            "sifra": "01138",
+            "banka": "NLB banka d.d.",
+            "racun": "132-290-0309208-559"
+          },
+          {
+            "naziv": "Srebrenik",
+            "sifra": "01085",
+            "banka": "NLB banka d.d.",
+            "racun": "132-150-0299280-097"
+          },
+          {
+            "naziv": "Teočak",
+            "sifra": "01142",
+            "banka": "NLB banka d.d.",
+            "racun": "132-270-0309269-485"
+          },
+          {
+            "naziv": "Tuzla",
+            "sifra": "01094",
+            "banka": "NLB banka d.d.",
+            "racun": "132-100-0185060-197"
+          },
+          {
+            "naziv": "Živinice",
+            "sifra": "01106",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-001-0310001-309"
+          }
         ]
       },
       {
-        "oznaka": "K4", "naziv": "Zeničko-dobojski kanton", "alias": ["ZDK"],
-        "banka": "ASA Banka d.d.", "racun": "134-010-0000001-672",
+        "oznaka": "K4",
+        "naziv": "Zeničko-dobojski kanton",
+        "alias": ["ZDK"],
+        "banka": "ASA Banka d.d.",
+        "racun": "134-010-0000001-672",
         "opstine": [
-          {"naziv": "Breza", "sifra": "016", "banka": "UniCredit Bank d.d.", "racun": "338-000-2211633-634"},
-          {"naziv": "Doboj Jug", "sifra": "132", "banka": "UniCredit Bank d.d.", "racun": "338-000-2211570-196"},
-          {"naziv": "Kakanj", "sifra": "043", "banka": "ASA Banka d.d.", "racun": "134-020-0000370-849"},
-          {"naziv": "Maglaj", "sifra": "060", "banka": "Sparkasse Bank d.d.", "racun": "199-046-0003251-634"},
-          {"naziv": "Olovo", "sifra": "067", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210027-217"},
-          {"naziv": "Tešanj", "sifra": "090", "banka": "Sparkasse Bank d.d.", "racun": "199-046-0049221-680"},
-          {"naziv": "Usora", "sifra": "025", "banka": "Privredna banka Sarajevo d.d.", "racun": "101-161-0071934-527"},
-          {"naziv": "Vareš", "sifra": "096", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210017-420"},
-          {"naziv": "Visoko", "sifra": "098", "banka": "Sparkasse Bank d.d.", "racun": "199-047-0004018-370"},
-          {"naziv": "Zavidovići", "sifra": "102", "banka": "Union banka d.d.", "racun": "102-032-0000027-070"},
-          {"naziv": "Zenica", "sifra": "103", "banka": "Bosna Bank International d.d.", "racun": "141-355-5320016-107"},
-          {"naziv": "Žepče", "sifra": "105", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210835-421"}
+          {
+            "naziv": "Breza",
+            "sifra": "01016",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2211633-634"
+          },
+          {
+            "naziv": "Doboj Jug",
+            "sifra": "01132",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2211570-196"
+          },
+          {
+            "naziv": "Kakanj",
+            "sifra": "01043",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-020-0000370-849"
+          },
+          {
+            "naziv": "Maglaj",
+            "sifra": "01060",
+            "banka": "Sparkasse Bank d.d.",
+            "racun": "199-046-0003251-634"
+          },
+          {
+            "naziv": "Olovo",
+            "sifra": "01067",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210027-217"
+          },
+          {
+            "naziv": "Tešanj",
+            "sifra": "01090",
+            "banka": "Sparkasse Bank d.d.",
+            "racun": "199-046-0049221-680"
+          },
+          {
+            "naziv": "Usora",
+            "sifra": "01025",
+            "banka": "Privredna banka Sarajevo d.d.",
+            "racun": "101-161-0071934-527"
+          },
+          {
+            "naziv": "Vareš",
+            "sifra": "01096",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210017-420"
+          },
+          {
+            "naziv": "Visoko",
+            "sifra": "01098",
+            "banka": "Sparkasse Bank d.d.",
+            "racun": "199-047-0004018-370"
+          },
+          {
+            "naziv": "Zavidovići",
+            "sifra": "01102",
+            "banka": "Union banka d.d.",
+            "racun": "102-032-0000027-070"
+          },
+          {
+            "naziv": "Zenica",
+            "sifra": "01103",
+            "banka": "Bosna Bank International d.d.",
+            "racun": "141-355-5320016-107"
+          },
+          {
+            "naziv": "Žepče",
+            "sifra": "01105",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210835-421"
+          }
         ]
       },
       {
-        "oznaka": "K5", "naziv": "Bosansko-podrinjski kanton Goražde", "alias": ["BPK"],
-        "banka": "Privredna banka Sarajevo d.d.", "racun": "101-140-0078226-394",
+        "oznaka": "K5",
+        "naziv": "Bosansko-podrinjski kanton Goražde",
+        "alias": ["BPK"],
+        "banka": "Privredna banka Sarajevo d.d.",
+        "racun": "101-140-0078226-394",
         "opstine": [
-          {"naziv": "Foča-Ustikolina", "sifra": "134", "banka": "Privredna banka Sarajevo d.d.", "racun": "101-140-0000595-742", "alias": ["Ustikolina"]},
-          {"naziv": "Goražde", "sifra": "033", "banka": "ASA Banka d.d.", "racun": "134-116-0310000-136"},
-          {"naziv": "Pale-Prača", "sifra": "136", "banka": "Privredna banka Sarajevo d.d.", "racun": "101-140-0078109-024", "alias": ["Prača"]}
+          {
+            "naziv": "Foča-Ustikolina",
+            "sifra": "01134",
+            "banka": "Privredna banka Sarajevo d.d.",
+            "racun": "101-140-0000595-742",
+            "alias": ["Ustikolina"]
+          },
+          {
+            "naziv": "Goražde",
+            "sifra": "01033",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-116-0310000-136"
+          },
+          {
+            "naziv": "Pale-Prača",
+            "sifra": "01136",
+            "banka": "Privredna banka Sarajevo d.d.",
+            "racun": "101-140-0078109-024",
+            "alias": ["Prača"]
+          }
         ]
       },
       {
-        "oznaka": "K6", "naziv": "Srednjobosanski kanton", "alias": ["SBK", "KSB"],
-        "banka": "ASA Banka d.d.", "racun": "134-113-0360000-194",
+        "oznaka": "K6",
+        "naziv": "Srednjobosanski kanton",
+        "alias": ["SBK", "KSB"],
+        "banka": "ASA Banka d.d.",
+        "racun": "134-113-0360000-194",
         "opstine": [
-          {"naziv": "Bugojno", "sifra": "017", "banka": "Privredna banka Sarajevo d.d.", "racun": "101-130-0000770-832"},
-          {"naziv": "Busovača", "sifra": "018", "banka": "ASA Banka d.d.", "racun": "134-040-0000008-350"},
-          {"naziv": "Dobretići", "sifra": "050", "banka": "Addiko Bank d.d.", "racun": "306-045-0000000-966"},
-          {"naziv": "Donji Vakuf", "sifra": "026", "banka": "Privredna banka Sarajevo d.d.", "racun": "101-133-0000006-907"},
-          {"naziv": "Fojnica", "sifra": "030", "banka": "ASA Banka d.d.", "racun": "134-105-0310000-869"},
-          {"naziv": "Gornji Vakuf-Uskoplje", "sifra": "034", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200024-674", "alias": ["Uskoplje"]},
-          {"naziv": "Jajce", "sifra": "042", "banka": "Addiko Bank d.d.", "racun": "306-025-0000480-835"},
-          {"naziv": "Kiseljak", "sifra": "046", "banka": "UniCredit Bank d.d.", "racun": "338-340-2200045-068"},
-          {"naziv": "Kreševo", "sifra": "051", "banka": "Addiko Bank d.d.", "racun": "306-042-0000007-903"},
-          {"naziv": "Novi Travnik", "sifra": "065", "banka": "Intesa Sanpaolo Banka d.d. BiH", "racun": "154-999-5000429-981"},
-          {"naziv": "Travnik", "sifra": "091", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210001-221"},
-          {"naziv": "Vitez", "sifra": "100", "banka": "UniCredit Bank d.d.", "racun": "338-250-2287501-283"}
+          {
+            "naziv": "Bugojno",
+            "sifra": "01017",
+            "banka": "Privredna banka Sarajevo d.d.",
+            "racun": "101-130-0000770-832"
+          },
+          {
+            "naziv": "Busovača",
+            "sifra": "01018",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-040-0000008-350"
+          },
+          {
+            "naziv": "Dobretići",
+            "sifra": "01050",
+            "banka": "Addiko Bank d.d.",
+            "racun": "306-045-0000000-966"
+          },
+          {
+            "naziv": "Donji Vakuf",
+            "sifra": "01026",
+            "banka": "Privredna banka Sarajevo d.d.",
+            "racun": "101-133-0000006-907"
+          },
+          {
+            "naziv": "Fojnica",
+            "sifra": "01030",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-105-0310000-869"
+          },
+          {
+            "naziv": "Gornji Vakuf-Uskoplje",
+            "sifra": "01034",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200024-674",
+            "alias": ["Uskoplje"]
+          },
+          {
+            "naziv": "Jajce",
+            "sifra": "01042",
+            "banka": "Addiko Bank d.d.",
+            "racun": "306-025-0000480-835"
+          },
+          {
+            "naziv": "Kiseljak",
+            "sifra": "01046",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-340-2200045-068"
+          },
+          {
+            "naziv": "Kreševo",
+            "sifra": "01051",
+            "banka": "Addiko Bank d.d.",
+            "racun": "306-042-0000007-903"
+          },
+          {
+            "naziv": "Novi Travnik",
+            "sifra": "01065",
+            "banka": "Intesa Sanpaolo Banka d.d. BiH",
+            "racun": "154-999-5000429-981"
+          },
+          {
+            "naziv": "Travnik",
+            "sifra": "01091",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210001-221"
+          },
+          {
+            "naziv": "Vitez",
+            "sifra": "01100",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-250-2287501-283"
+          }
         ]
       },
       {
-        "oznaka": "K7", "naziv": "Hercegovačko-neretvanski kanton", "alias": ["HNK", "HNŽ"],
-        "banka": "ASA Banka d.d.", "racun": "134-209-0360000-146",
+        "oznaka": "K7",
+        "naziv": "Hercegovačko-neretvanski kanton",
+        "alias": ["HNK", "HNŽ"],
+        "banka": "ASA Banka d.d.",
+        "racun": "134-209-0360000-146",
         "opstine": [
-          {"naziv": "Čapljina", "sifra": "021", "banka": "Addiko Bank d.d.", "racun": "306-007-0001035-102"},
-          {"naziv": "Čitluk", "sifra": "023", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200014-877", "alias": ["Međugorje"]},
-          {"naziv": "Grad Mostar", "sifra": "180", "banka": "Nova banka a.d.", "racun": "555-000-0020190-859", "alias": ["Mostar"]},
-          {"naziv": "Jablanica", "sifra": "041", "banka": "ASA Banka d.d.", "racun": "134-208-0310000-187"},
-          {"naziv": "Konjic", "sifra": "049", "banka": "ASA Banka d.d.", "racun": "134-672-1007044-865"},
-          {"naziv": "Neum", "sifra": "107", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200021-958"},
-          {"naziv": "Prozor-Rama", "sifra": "073", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200013-907", "alias": ["Prozor", "Rama"]},
-          {"naziv": "Ravno", "sifra": "207", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200017-593"},
-          {"naziv": "Stolac", "sifra": "086", "banka": "UniCredit Bank d.d.", "racun": "338-000-2200020-018"}
+          {
+            "naziv": "Čapljina",
+            "sifra": "01021",
+            "banka": "Addiko Bank d.d.",
+            "racun": "306-007-0001035-102"
+          },
+          {
+            "naziv": "Čitluk",
+            "sifra": "01023",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200014-877",
+            "alias": ["Međugorje"]
+          },
+          {
+            "naziv": "Grad Mostar",
+            "sifra": "01180",
+            "banka": "Nova banka a.d.",
+            "racun": "555-000-0020190-859",
+            "alias": ["Mostar"]
+          },
+          {
+            "naziv": "Jablanica",
+            "sifra": "01041",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-208-0310000-187"
+          },
+          {
+            "naziv": "Konjic",
+            "sifra": "01049",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-672-1007044-865"
+          },
+          {
+            "naziv": "Neum",
+            "sifra": "01107",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200021-958"
+          },
+          {
+            "naziv": "Prozor-Rama",
+            "sifra": "01073",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200013-907",
+            "alias": ["Prozor", "Rama"]
+          },
+          {
+            "naziv": "Ravno",
+            "sifra": "01207",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200017-593"
+          },
+          {
+            "naziv": "Stolac",
+            "sifra": "01086",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2200020-018"
+          }
         ]
       },
       {
-        "oznaka": "K8", "naziv": "Zapadnohercegovački kanton", "alias": ["ZHK", "ZHŽ"],
-        "banka": "UniCredit Bank d.d.", "racun": "338-000-2200004-013",
+        "oznaka": "K8",
+        "naziv": "Zapadnohercegovački kanton",
+        "alias": ["ZHK", "ZHŽ"],
+        "banka": "UniCredit Bank d.d.",
+        "racun": "338-000-2200004-013",
         "opstine": [
-          {"naziv": "Grude", "sifra": "037", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210353-622"},
-          {"naziv": "Ljubuški", "sifra": "059", "banka": "Union banka d.d.", "racun": "102-874-0000003-466"},
-          {"naziv": "Posušje", "sifra": "070", "banka": "UniCredit Bank d.d.", "racun": "338-200-2261584-848"},
-          {"naziv": "Široki Brijeg", "sifra": "054", "banka": "UniCredit Bank d.d.", "racun": "338-220-2257147-282"}
+          {
+            "naziv": "Grude",
+            "sifra": "01037",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210353-622"
+          },
+          {
+            "naziv": "Ljubuški",
+            "sifra": "01059",
+            "banka": "Union banka d.d.",
+            "racun": "102-874-0000003-466"
+          },
+          {
+            "naziv": "Posušje",
+            "sifra": "01070",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-200-2261584-848"
+          },
+          {
+            "naziv": "Široki Brijeg",
+            "sifra": "01054",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-220-2257147-282"
+          }
         ]
       },
       {
-        "oznaka": "K9", "naziv": "Kanton Sarajevo", "alias": ["KS"],
-        "banka": "Bosna Bank International d.d.", "racun": "141-196-5320008-475",
+        "oznaka": "K9",
+        "naziv": "Kanton Sarajevo",
+        "alias": ["KS"],
+        "banka": "Bosna Bank International d.d.",
+        "racun": "141-196-5320008-475",
         "opstine": [
-          {"naziv": "Centar", "sifra": "077", "banka": "UniCredit Bank d.d.", "racun": "338-690-2296575-219", "alias": ["Sarajevo Centar"]},
-          {"naziv": "Hadžići", "sifra": "038", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210025-471"},
-          {"naziv": "Ilidža", "sifra": "078", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210024-598"},
-          {"naziv": "Ilijaš", "sifra": "040", "banka": "Bosna Bank International d.d.", "racun": "141-306-5320352-382"},
-          {"naziv": "Novi Grad", "sifra": "108", "banka": "ASA Banka d.d.", "racun": "134-105-0310000-578", "alias": ["Sarajevo Novi Grad"]},
-          {"naziv": "Novo Sarajevo", "sifra": "079", "banka": "Bosna Bank International d.d.", "racun": "141-196-5320011-288"},
-          {"naziv": "Stari Grad", "sifra": "109", "banka": "Privredna banka Sarajevo d.d.", "racun": "101-000-0071133-630", "alias": ["Sarajevo Stari Grad"]},
-          {"naziv": "Trnovo", "sifra": "093", "banka": "Union banka d.d.", "racun": "102-839-0000014-396"},
-          {"naziv": "Vogošća", "sifra": "080", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210016-547"},
-          {"naziv": "Grad Sarajevo", "sifra": "", "banka": "UniCredit Bank d.d.", "racun": "338-000-2205046-946", "alias": ["Sarajevo"],
-           "napomena": "Grad Sarajevo nema posebnu šifru u šifarniku opština; za prekršaje na području Sarajeva upisuje se šifra opštine u kojoj je prekršaj učinjen."}
+          {
+            "naziv": "Centar",
+            "sifra": "01077",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-690-2296575-219",
+            "alias": ["Sarajevo Centar"]
+          },
+          {
+            "naziv": "Hadžići",
+            "sifra": "01038",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210025-471"
+          },
+          {
+            "naziv": "Ilidža",
+            "sifra": "01078",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210024-598"
+          },
+          {
+            "naziv": "Ilijaš",
+            "sifra": "01040",
+            "banka": "Bosna Bank International d.d.",
+            "racun": "141-306-5320352-382"
+          },
+          {
+            "naziv": "Novi Grad",
+            "sifra": "01108",
+            "banka": "ASA Banka d.d.",
+            "racun": "134-105-0310000-578",
+            "alias": ["Sarajevo Novi Grad"]
+          },
+          {
+            "naziv": "Novo Sarajevo",
+            "sifra": "01079",
+            "banka": "Bosna Bank International d.d.",
+            "racun": "141-196-5320011-288"
+          },
+          {
+            "naziv": "Stari Grad",
+            "sifra": "01109",
+            "banka": "Privredna banka Sarajevo d.d.",
+            "racun": "101-000-0071133-630",
+            "alias": ["Sarajevo Stari Grad"]
+          },
+          {
+            "naziv": "Trnovo",
+            "sifra": "01093",
+            "banka": "Union banka d.d.",
+            "racun": "102-839-0000014-396"
+          },
+          {
+            "naziv": "Vogošća",
+            "sifra": "01080",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210016-547"
+          },
+          {
+            "naziv": "Grad Sarajevo",
+            "sifra": "",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2205046-946",
+            "alias": ["Sarajevo"],
+            "napomena": "Grad Sarajevo nema posebnu šifru u šifarniku opština; za prekršaje na području Sarajeva upisuje se šifra opštine u kojoj je prekršaj učinjen.",
+            "sastav": ["Centar", "Novi Grad", "Novo Sarajevo", "Stari Grad"]
+          }
         ]
       },
       {
-        "oznaka": "K10", "naziv": "Kanton 10 / Hercegbosanski", "alias": ["HBK", "Livanjski kanton", "Hercegbosanska županija"],
-        "banka": "Raiffeisen Bank d.d. BiH", "racun": "161-020-0033560-061",
+        "oznaka": "K10",
+        "naziv": "Kanton 10 / Hercegbosanski",
+        "alias": ["HBK", "Livanjski kanton", "Hercegbosanska županija"],
+        "banka": "Raiffeisen Bank d.d. BiH",
+        "racun": "161-020-0033560-061",
         "opstine": [
-          {"naziv": "Bosansko Grahovo", "sifra": "013", "banka": "Raiffeisen Bank d.d. BiH", "racun": "161-020-0070460-025", "alias": ["Grahovo"]},
-          {"naziv": "Drvar", "sifra": "027", "banka": "Intesa Sanpaolo Banka d.d. BiH", "racun": "154-999-5000539-591"},
-          {"naziv": "Glamoč", "sifra": "032", "banka": "Intesa Sanpaolo Banka d.d. BiH", "racun": "154-999-5000159-351"},
-          {"naziv": "Kupres", "sifra": "052", "banka": "Intesa Sanpaolo Banka d.d. BiH", "racun": "154-999-5000000-562"},
-          {"naziv": "Livno", "sifra": "055", "banka": "Raiffeisen Bank d.d. BiH", "racun": "161-020-0063110-044"},
-          {"naziv": "Tomislavgrad", "sifra": "028", "banka": "UniCredit Bank d.d.", "racun": "338-000-2210604-367", "alias": ["Duvno"]}
+          {
+            "naziv": "Bosansko Grahovo",
+            "sifra": "01013",
+            "banka": "Raiffeisen Bank d.d. BiH",
+            "racun": "161-020-0070460-025",
+            "alias": ["Grahovo"]
+          },
+          {
+            "naziv": "Drvar",
+            "sifra": "01027",
+            "banka": "Intesa Sanpaolo Banka d.d. BiH",
+            "racun": "154-999-5000539-591"
+          },
+          {
+            "naziv": "Glamoč",
+            "sifra": "01032",
+            "banka": "Intesa Sanpaolo Banka d.d. BiH",
+            "racun": "154-999-5000159-351"
+          },
+          {
+            "naziv": "Kupres",
+            "sifra": "01052",
+            "banka": "Intesa Sanpaolo Banka d.d. BiH",
+            "racun": "154-999-5000000-562"
+          },
+          {
+            "naziv": "Livno",
+            "sifra": "01055",
+            "banka": "Raiffeisen Bank d.d. BiH",
+            "racun": "161-020-0063110-044"
+          },
+          {
+            "naziv": "Tomislavgrad",
+            "sifra": "01028",
+            "banka": "UniCredit Bank d.d.",
+            "racun": "338-000-2210604-367",
+            "alias": ["Duvno"]
+          }
         ]
       }
     ]
@@ -165,88 +614,154 @@
     "vrsta_opstina": "723121",
     "budzetska_org": "9999999",
     "poziv_na_broj": "Broj prekršajnog naloga (modul 11)",
-    "alias": ["MUP RS", "Republika Srpska", "RS", "republicki organi", "inspekcija RS"],
+    "alias": [
+      "MUP RS",
+      "Republika Srpska",
+      "RS",
+      "republicki organi",
+      "inspekcija RS"
+    ],
     "racuni": [
-      {"banka": "NLB banka a.d. Banja Luka", "racun": "562-099-00000556-87"},
-      {"banka": "UniCredit Bank a.d. Banja Luka", "racun": "551-001-00008915-56"},
-      {"banka": "Banka poštanska štedionica a.d. Banja Luka", "racun": "571-010-00002020-18"},
-      {"banka": "Addiko Bank a.d. Banja Luka", "racun": "552-000-00026269-20"},
-      {"banka": "Naša banka a.d. Bijeljina, Filijala Banja Luka", "racun": "554-004-00000192-37"},
-      {"banka": "Nova banka a.d. Banja Luka", "racun": "555-000-08053684-17"},
-      {"banka": "Atos bank a.d. Banja Luka", "racun": "567-241-82000004-96"},
-      {"banka": "MF banka a.d. Banja Luka", "racun": "572-103-00000090-72"}
+      { "banka": "Nova banka a.d. Banja Luka", "racun": "555-000-08053684-17" },
+      { "banka": "NLB banka a.d. Banja Luka", "racun": "562-099-00000556-87" },
+      {
+        "banka": "UniCredit Bank a.d. Banja Luka",
+        "racun": "551-001-00008915-56"
+      },
+      {
+        "banka": "Banka poštanska štedionica a.d. Banja Luka",
+        "racun": "571-010-00002020-18"
+      },
+      {
+        "banka": "Addiko Bank a.d. Banja Luka",
+        "racun": "552-000-00026269-20"
+      },
+      {
+        "banka": "Naša banka a.d. Bijeljina, Filijala Banja Luka",
+        "racun": "554-004-00000192-37"
+      },
+      { "banka": "Atos bank a.d. Banja Luka", "racun": "567-241-82000004-96" },
+      { "banka": "MF banka a.d. Banja Luka", "racun": "572-103-00000090-72" }
     ],
     "vrste_prihoda": [
-      {"sifra": "723111", "opis": "Novčane kazne za prekršaje i troškovi prekršajnog postupka za prekršaje propisane zakonom", "budzetska_org": "9999999"},
-      {"sifra": "723121", "opis": "Novčane kazne u prekršajnom postupku za prekršaje propisane aktom skupštine opštine (budžet opštine)", "budzetska_org": "9999999"},
-      {"sifra": "723115", "opis": "Kazne republičkih organa po nalozima izdatim do 31.12.2006. (stari nalozi)", "budzetska_org": "Šifra organa koji je vodio postupak"},
-      {"sifra": "723114", "opis": "Novčane kazne za krivična djela (nije prekršajni nalog)", "budzetska_org": "Šifra suda"}
+      {
+        "sifra": "723111",
+        "opis": "Novčane kazne za prekršaje i troškovi prekršajnog postupka za prekršaje propisane zakonom",
+        "budzetska_org": "9999999"
+      },
+      {
+        "sifra": "723121",
+        "opis": "Novčane kazne u prekršajnom postupku za prekršaje propisane aktom skupštine opštine (budžet opštine)",
+        "budzetska_org": "9999999"
+      },
+      {
+        "sifra": "723115",
+        "opis": "Kazne republičkih organa po nalozima izdatim do 31.12.2006. (stari nalozi)",
+        "budzetska_org": "Šifra organa koji je vodio postupak"
+      },
+      {
+        "sifra": "723114",
+        "opis": "Novčane kazne za krivična djela (nije prekršajni nalog)",
+        "budzetska_org": "Šifra suda"
+      }
     ],
     "opstine": [
-      {"naziv": "Banja Luka", "grad": true, "sifra": "002", "alias": ["Banjaluka", "BL"]},
-      {"naziv": "Berkovići", "sifra": "099"},
-      {"naziv": "Bijeljina", "grad": true, "sifra": "005", "alias": ["BN"]},
-      {"naziv": "Bileća", "sifra": "006"},
-      {"naziv": "Bratunac", "sifra": "015"},
-      {"naziv": "Brod", "sifra": "010", "alias": ["Bosanski Brod"]},
-      {"naziv": "Čajniče", "sifra": "023"},
-      {"naziv": "Čelinac", "sifra": "025"},
-      {"naziv": "Derventa", "grad": true, "sifra": "027"},
-      {"naziv": "Doboj", "grad": true, "sifra": "028"},
-      {"naziv": "Donji Žabar", "sifra": "072"},
-      {"naziv": "Foča", "sifra": "031"},
-      {"naziv": "Gacko", "sifra": "033"},
-      {"naziv": "Gradiška", "grad": true, "sifra": "008", "alias": ["Bosanska Gradiška"]},
-      {"naziv": "Han Pijesak", "sifra": "041"},
-      {"naziv": "Istočna Ilidža", "sifra": "085"},
-      {"naziv": "Istočni Drvar", "sifra": "105", "alias": ["Srpski Drvar"]},
-      {"naziv": "Istočni Mostar", "sifra": "136"},
-      {"naziv": "Istočni Stari Grad", "sifra": "090"},
-      {"naziv": "Istočno Novo Sarajevo", "sifra": "088"},
-      {"naziv": "Istočno Sarajevo", "grad": true, "sifra": "000", "alias": ["IS"]},
-      {"naziv": "Jezero", "sifra": "043"},
-      {"naziv": "Kalinovik", "sifra": "046"},
-      {"naziv": "Kneževo", "sifra": "093", "alias": ["Skender Vakuf"]},
-      {"naziv": "Kostajnica", "sifra": "135", "alias": ["Bosanska Kostajnica"]},
-      {"naziv": "Kotor Varoš", "sifra": "053"},
-      {"naziv": "Kozarska Dubica", "sifra": "007", "alias": ["Bosanska Dubica"]},
-      {"naziv": "Krupa na Uni", "sifra": "009"},
-      {"naziv": "Kupres (RS)", "sifra": "055", "alias": ["Kupres"]},
-      {"naziv": "Laktaši", "grad": true, "sifra": "056"},
-      {"naziv": "Lopare", "sifra": "059"},
-      {"naziv": "Ljubinje", "sifra": "061"},
-      {"naziv": "Milići", "sifra": "001"},
-      {"naziv": "Modriča", "sifra": "064"},
-      {"naziv": "Mrkonjić Grad", "sifra": "067"},
-      {"naziv": "Nevesinje", "sifra": "069"},
-      {"naziv": "Novi Grad", "sifra": "011", "alias": ["Bosanski Novi"]},
-      {"naziv": "Novo Goražde", "sifra": "036"},
-      {"naziv": "Osmaci", "sifra": "045"},
-      {"naziv": "Oštra Luka", "sifra": "081"},
-      {"naziv": "Pale", "sifra": "089"},
-      {"naziv": "Pelagićevo", "sifra": "034"},
-      {"naziv": "Petrovac", "sifra": "012", "alias": ["Drinić"]},
-      {"naziv": "Petrovo", "sifra": "038"},
-      {"naziv": "Prijedor", "grad": true, "sifra": "074"},
-      {"naziv": "Prnjavor", "grad": true, "sifra": "075"},
-      {"naziv": "Ribnik", "sifra": "050"},
-      {"naziv": "Rogatica", "sifra": "078"},
-      {"naziv": "Rudo", "sifra": "080"},
-      {"naziv": "Sokolac", "sifra": "094"},
-      {"naziv": "Srbac", "sifra": "095"},
-      {"naziv": "Srebrenica", "sifra": "097"},
-      {"naziv": "Stanari", "sifra": "138"},
-      {"naziv": "Šamac", "sifra": "013", "alias": ["Bosanski Šamac"]},
-      {"naziv": "Šekovići", "sifra": "100"},
-      {"naziv": "Šipovo", "sifra": "102"},
-      {"naziv": "Teslić", "grad": true, "sifra": "103"},
-      {"naziv": "Trebinje", "grad": true, "sifra": "107"},
-      {"naziv": "Trnovo (RS)", "sifra": "091", "alias": ["Trnovo"]},
-      {"naziv": "Ugljevik", "sifra": "109"},
-      {"naziv": "Višegrad", "sifra": "113"},
-      {"naziv": "Vlasenica", "sifra": "116"},
-      {"naziv": "Vukosavlje", "sifra": "066"},
-      {"naziv": "Zvornik", "grad": true, "sifra": "119"}
+      {
+        "naziv": "Banja Luka",
+        "grad": true,
+        "sifra": "00002",
+        "alias": ["Banjaluka", "BL"]
+      },
+      { "naziv": "Berkovići", "sifra": "00099" },
+      { "naziv": "Bijeljina", "grad": true, "sifra": "00005", "alias": ["BN"] },
+      { "naziv": "Bileća", "sifra": "00006" },
+      { "naziv": "Bratunac", "sifra": "00015" },
+      { "naziv": "Brod", "sifra": "00010", "alias": ["Bosanski Brod"] },
+      { "naziv": "Čajniče", "sifra": "00023" },
+      { "naziv": "Čelinac", "sifra": "00025" },
+      { "naziv": "Derventa", "grad": true, "sifra": "00027" },
+      { "naziv": "Doboj", "grad": true, "sifra": "00028" },
+      { "naziv": "Donji Žabar", "sifra": "00072" },
+      { "naziv": "Foča", "sifra": "00031" },
+      { "naziv": "Gacko", "sifra": "00033" },
+      {
+        "naziv": "Gradiška",
+        "grad": true,
+        "sifra": "00008",
+        "alias": ["Bosanska Gradiška"]
+      },
+      { "naziv": "Han Pijesak", "sifra": "00041" },
+      { "naziv": "Istočna Ilidža", "sifra": "00085" },
+      { "naziv": "Istočni Drvar", "sifra": "00105", "alias": ["Srpski Drvar"] },
+      { "naziv": "Istočni Mostar", "sifra": "00136" },
+      { "naziv": "Istočni Stari Grad", "sifra": "00090" },
+      { "naziv": "Istočno Novo Sarajevo", "sifra": "00088" },
+      {
+        "naziv": "Istočno Sarajevo",
+        "grad": true,
+        "sifra": "",
+        "alias": ["IS"],
+        "napomena": "Grad Istočno Sarajevo nema posebnu šifru u šifarniku opština; upisuje se šifra opštine prebivališta/sjedišta uplatioca (vidi tabelu).",
+        "sastav": [
+          "Istočna Ilidža",
+          "Istočno Novo Sarajevo",
+          "Istočni Stari Grad",
+          "Pale",
+          "Sokolac",
+          "Trnovo (RS)"
+        ]
+      },
+      { "naziv": "Jezero", "sifra": "00043" },
+      { "naziv": "Kalinovik", "sifra": "00046" },
+      { "naziv": "Kneževo", "sifra": "00093", "alias": ["Skender Vakuf"] },
+      {
+        "naziv": "Kostajnica",
+        "sifra": "00135",
+        "alias": ["Bosanska Kostajnica"]
+      },
+      { "naziv": "Kotor Varoš", "sifra": "00053" },
+      {
+        "naziv": "Kozarska Dubica",
+        "sifra": "00007",
+        "alias": ["Bosanska Dubica"]
+      },
+      { "naziv": "Krupa na Uni", "sifra": "00009" },
+      { "naziv": "Kupres (RS)", "sifra": "00055", "alias": ["Kupres"] },
+      { "naziv": "Laktaši", "grad": true, "sifra": "00056" },
+      { "naziv": "Lopare", "sifra": "00059" },
+      { "naziv": "Ljubinje", "sifra": "00061" },
+      { "naziv": "Milići", "sifra": "00001" },
+      { "naziv": "Modriča", "sifra": "00064" },
+      { "naziv": "Mrkonjić Grad", "sifra": "00067" },
+      { "naziv": "Nevesinje", "sifra": "00069" },
+      { "naziv": "Novi Grad", "sifra": "00011", "alias": ["Bosanski Novi"] },
+      { "naziv": "Novo Goražde", "sifra": "00036" },
+      { "naziv": "Osmaci", "sifra": "00045" },
+      { "naziv": "Oštra Luka", "sifra": "00081" },
+      { "naziv": "Pale", "sifra": "00089" },
+      { "naziv": "Pelagićevo", "sifra": "00034" },
+      { "naziv": "Petrovac", "sifra": "00012", "alias": ["Drinić"] },
+      { "naziv": "Petrovo", "sifra": "00038" },
+      { "naziv": "Prijedor", "grad": true, "sifra": "00074" },
+      { "naziv": "Prnjavor", "grad": true, "sifra": "00075" },
+      { "naziv": "Ribnik", "sifra": "00050" },
+      { "naziv": "Rogatica", "sifra": "00078" },
+      { "naziv": "Rudo", "sifra": "00080" },
+      { "naziv": "Sokolac", "sifra": "00094" },
+      { "naziv": "Srbac", "sifra": "00095" },
+      { "naziv": "Srebrenica", "sifra": "00097" },
+      { "naziv": "Stanari", "sifra": "00138" },
+      { "naziv": "Šamac", "sifra": "00013", "alias": ["Bosanski Šamac"] },
+      { "naziv": "Šekovići", "sifra": "00100" },
+      { "naziv": "Šipovo", "sifra": "00102" },
+      { "naziv": "Teslić", "grad": true, "sifra": "00103" },
+      { "naziv": "Trebinje", "grad": true, "sifra": "00107" },
+      { "naziv": "Trnovo (RS)", "sifra": "00091", "alias": ["Trnovo"] },
+      { "naziv": "Ugljevik", "sifra": "00109" },
+      { "naziv": "Višegrad", "sifra": "00113" },
+      { "naziv": "Vlasenica", "sifra": "00116" },
+      { "naziv": "Vukosavlje", "sifra": "00066" },
+      { "naziv": "Zvornik", "grad": true, "sifra": "00119" }
     ]
   },
   "brcko": {
@@ -254,18 +769,18 @@
     "alias": ["Brčko", "BD", "Distrikt", "Policija BD"],
     "vrsta_prihoda": "723119",
     "vrsta_opis": "Kazne registrovane u registru novčanih kazni i troškovi prekršajnog postupka (prekršajni nalog)",
-    "opstina": "099",
+    "opstina": "02099",
     "budzetska_org": "Prema Aneksu III Odluke – upisati kako stoji na nalogu",
     "poziv_na_broj": "10-cifreni JSB s prekršajnog naloga (modul 11, ponderi 987698769)",
     "banka": "Bosna Bank International, Filijala Brčko",
     "racun": "141-455-53200286-67",
     "racun_upozorenje": "Račun prema izmjeni 44/22 – nije potvrđeno u važećem tekstu Odluke (izmjene u Sl. glasniku BD 21/26 i 25/26). Provjeriti na nalogu.",
     "ostale_vrste": [
-      {"sifra": "723111", "opis": "Fizička lica"},
-      {"sifra": "723112", "opis": "Pravna lica"},
-      {"sifra": "723113", "opis": "Organi uprave Distrikta"},
-      {"sifra": "723117", "opis": "Krivična djela"},
-      {"sifra": "723131", "opis": "Kazne po propisima Distrikta"}
+      { "sifra": "723111", "opis": "Fizička lica" },
+      { "sifra": "723112", "opis": "Pravna lica" },
+      { "sifra": "723113", "opis": "Organi uprave Distrikta" },
+      { "sifra": "723117", "opis": "Krivična djela" },
+      { "sifra": "723131", "opis": "Kazne po propisima Distrikta" }
     ]
   },
   "napomene": {
