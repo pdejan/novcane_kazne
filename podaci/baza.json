@@ -555,7 +555,8 @@
             "banka": "UniCredit Bank d.d.",
             "racun": "338-000-2205046-946",
             "alias": ["Sarajevo"],
-            "napomena": "Grad Sarajevo nema posebnu šifru u šifarniku opština; za prekršaje na području Sarajeva upisuje se šifra opštine u kojoj je prekršaj učinjen."
+            "napomena": "Grad Sarajevo nema posebnu šifru u šifarniku opština; za prekršaje na području Sarajeva upisuje se šifra opštine u kojoj je prekršaj učinjen.",
+            "sastav": ["Centar", "Novi Grad", "Novo Sarajevo", "Stari Grad"]
           }
         ]
       },
@@ -698,8 +699,17 @@
       {
         "naziv": "Istočno Sarajevo",
         "grad": true,
-        "sifra": "00000",
-        "alias": ["IS"]
+        "sifra": "",
+        "alias": ["IS"],
+        "napomena": "Grad Istočno Sarajevo nema posebnu šifru u šifarniku opština; upisuje se šifra opštine prebivališta/sjedišta uplatioca (vidi tabelu).",
+        "sastav": [
+          "Istočna Ilidža",
+          "Istočno Novo Sarajevo",
+          "Istočni Stari Grad",
+          "Pale",
+          "Sokolac",
+          "Trnovo (RS)"
+        ]
       },
       { "naziv": "Jezero", "sifra": "00043" },
       { "naziv": "Kalinovik", "sifra": "00046" },

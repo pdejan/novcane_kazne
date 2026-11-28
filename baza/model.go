@@ -5,16 +5,15 @@ package baza
 
 // Baza je kompletan sadržaj fajla podaci/baza.json.
 type Baza struct {
-	Format           int      `json:"format"`
-	Verzija          int      `json:"verzija"`
-	Datum            string   `json:"datum"`
-	Uskladjeno       string   `json:"uskladjeno"`
-	SljedecaProvjera string   `json:"sljedeca_provjera"`
-	FBiH             FBiH     `json:"fbih"`
-	RS               RS       `json:"rs"`
-	Brcko            Brcko    `json:"brcko"`
-	Napomene         Napomene `json:"napomene"`
-	Izvori           []string `json:"izvori"`
+	Format     int      `json:"format"`
+	Verzija    int      `json:"verzija"`
+	Datum      string   `json:"datum"`
+	Uskladjeno string   `json:"uskladjeno"`
+	FBiH       FBiH     `json:"fbih"`
+	RS         RS       `json:"rs"`
+	Brcko      Brcko    `json:"brcko"`
+	Napomene   Napomene `json:"napomene"`
+	Izvori     []string `json:"izvori"`
 
 	unosi []*Unos // indeks za pretragu, gradi se pri učitavanju
 }
@@ -52,6 +51,8 @@ type OpstinaFBiH struct {
 	Racun    string   `json:"racun"`
 	Alias    []string `json:"alias"`
 	Napomena string   `json:"napomena"`
+	// Sastav: za grad bez vlastite šifre (Grad Sarajevo) – opštine koje ga čine.
+	Sastav []string `json:"sastav,omitempty"`
 }
 
 type RS struct {
@@ -77,10 +78,13 @@ type VrstaPrihoda struct {
 }
 
 type OpstinaRS struct {
-	Naziv string   `json:"naziv"`
-	Grad  bool     `json:"grad"`
-	Sifra string   `json:"sifra"`
-	Alias []string `json:"alias"`
+	Naziv    string   `json:"naziv"`
+	Grad     bool     `json:"grad"`
+	Sifra    string   `json:"sifra"`
+	Alias    []string `json:"alias"`
+	Napomena string   `json:"napomena,omitempty"`
+	// Sastav: za grad bez vlastite šifre (Istočno Sarajevo) – opštine koje ga čine.
+	Sastav []string `json:"sastav,omitempty"`
 }
 
 type Brcko struct {

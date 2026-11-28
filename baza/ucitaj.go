@@ -4,8 +4,34 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
-	"time"
 )
+
+// Prefiksi 5-cifrenih šifri opština po entitetu.
+const (
+	PrefiksRS   = "00"
+	PrefiksFBiH = "01"
+	PrefiksBD   = "02"
+)
+
+// opstinaRS vraća RS opštinu po nazivu (nil ako je nema).
+func (b *Baza) opstinaRS(naziv string) *OpstinaRS {
+	for i := range b.RS.Opstine {
+		if b.RS.Opstine[i].Naziv == naziv {
+			return &b.RS.Opstine[i]
+		}
+	}
+	return nil
+}
+
+// opstinaFBiH vraća FBiH opštinu po nazivu unutar kantona (nil ako je nema).
+func (k *Kanton) opstina(naziv string) *OpstinaFBiH {
+	for i := range k.Opstine {
+		if k.Opstine[i].Naziv == naziv {
+			return &k.Opstine[i]
+		}
+	}
+	return nil
+}
 
 // PodrzaniFormat je najveća verzija formata baze koju ova verzija aplikacije
 // razumije. Polje "format" u JSON-u se povećava samo kad se struktura
@@ -59,12 +85,14 @@ func (b *Baza) Provjeri() []string {
 			dodaj("%s: vrsta prihoda %q mora imati 6 cifara", gdje, v)
 		}
 	}
-	sifra := func(gdje, s string, praznaDozvoljena bool) {
+	// Šifre opština su 5-cifrene, kao u softveru pošte: prefiks entiteta
+	// (00 RS, 01 FBiH, 02 Brčko) + 3-cifrena šifra iz šifarnika.
+	sifra := func(gdje, s, prefiks string, praznaDozvoljena bool) {
 		if s == "" && praznaDozvoljena {
 			return
 		}
-		if len(s) != 3 || Cifre(s) != s {
-			dodaj("%s: šifra opštine %q mora imati 3 cifre", gdje, s)
+		if len(s) != 5 || Cifre(s) != s || s[:2] != prefiks {
+			dodaj("%s: šifra opštine %q mora imati 5 cifara i počinjati sa %s", gdje, s, prefiks)
 		}
 	}
 	obavezno := func(gdje, polje, v string) {
@@ -79,8 +107,8 @@ func (b *Baza) Provjeri() []string {
 	if b.Verzija < 1 {
 		dodaj("verzija mora biti >= 1")
 	}
-	if _, err := time.Parse("2006-01-02", b.Datum); err != nil {
-		dodaj("datum %q nije u formatu GGGG-MM-DD", b.Datum)
+	if _, ok := ParsirajDatum(b.Datum); !ok {
+		dodaj("datum %q nije u formatu DD-MM-GGGG", b.Datum)
 	}
 
 	f := b.FBiH
@@ -109,7 +137,7 @@ func (b *Baza) Provjeri() []string {
 			gdje := "FBiH opština " + o.Naziv
 			obavezno(gdje, "naziv", o.Naziv)
 			obavezno(gdje, "banka", o.Banka)
-			sifra(gdje, o.Sifra, true)
+			sifra(gdje, o.Sifra, PrefiksFBiH, len(o.Sastav) > 0)
 			racun(gdje, o.Racun)
 			if o.Sifra != "" {
 				if prva, ok := sifreFBiH[o.Sifra]; ok {
@@ -142,17 +170,44 @@ func (b *Baza) Provjeri() []string {
 	for _, o := range r.Opstine {
 		gdje := "RS opština " + o.Naziv
 		obavezno(gdje, "naziv", o.Naziv)
-		sifra(gdje, o.Sifra, false)
+		sifra(gdje, o.Sifra, PrefiksRS, len(o.Sastav) > 0)
+		if o.Sifra == "" {
+			continue
+		}
 		if prva, ok := sifreRS[o.Sifra]; ok {
 			dodaj("%s: šifra %s je već dodijeljena opštini %s", gdje, o.Sifra, prva)
 		}
 		sifreRS[o.Sifra] = o.Naziv
 	}
 
+	// Sastav grada mora navoditi postojeće opštine (sa šifrom) istog entiteta.
+	for _, k := range f.Kantoni {
+		imena := map[string]bool{}
+		for _, o := range k.Opstine {
+			if o.Sifra != "" {
+				imena[o.Naziv] = true
+			}
+		}
+		for _, o := range k.Opstine {
+			for _, s := range o.Sastav {
+				if !imena[s] {
+					dodaj("FBiH opština %s: sastav navodi %q, a te opštine (sa šifrom) nema u kantonu %s", o.Naziv, s, k.Naziv)
+				}
+			}
+		}
+	}
+	for _, o := range r.Opstine {
+		for _, s := range o.Sastav {
+			if b.opstinaRS(s) == nil || b.opstinaRS(s).Sifra == "" {
+				dodaj("RS opština %s: sastav navodi %q, a te opštine (sa šifrom) nema u RS", o.Naziv, s)
+			}
+		}
+	}
+
 	d := b.Brcko
 	obavezno("Brčko", "naziv", d.Naziv)
 	vrsta("Brčko", d.VrstaPrihoda)
-	sifra("Brčko", d.Opstina, false)
+	sifra("Brčko", d.Opstina, PrefiksBD, false)
 	obavezno("Brčko", "budzetska_org", d.BudzetskaOrg)
 	obavezno("Brčko", "poziv_na_broj", d.PozivNaBroj)
 	if d.Racun != "" {

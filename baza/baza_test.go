@@ -75,13 +75,30 @@ func TestValidanRacun(t *testing.T) {
 
 func TestProvjeraHvataGreske(t *testing.T) {
 	s := strings.Replace(string(podaci.BazaJSON), "132-100-0185060-197", "132-100-0185060-198", 1)
-	s = strings.Replace(s, `"sifra": "094", "banka": "NLB`, `"sifra": "94", "banka": "NLB`, 1)
+	s = strings.Replace(s, `"sifra": "01094"`, `"sifra": "00094"`, 1) // pogrešan prefiks entiteta
 	_, err := baza.Ucitaj([]byte(s))
 	if err == nil || !strings.Contains(err.Error(), "Tuzla") {
 		t.Fatalf("očekivana greška za Tuzlu, dobijeno: %v", err)
 	}
 	if !strings.Contains(err.Error(), "račun") || !strings.Contains(err.Error(), "šifra") {
 		t.Fatalf("obje greške trebaju biti prijavljene: %v", err)
+	}
+}
+
+func TestDatum(t *testing.T) {
+	for in, want := range map[string]string{"28-11-2026": "28.11.2026.", "2026-11-27": "27.11.2026.", "x": "x"} {
+		if got := baza.FormatDatuma(in); got != want {
+			t.Errorf("FormatDatuma(%q) = %q, očekivano %q", in, got, want)
+		}
+	}
+}
+
+func TestPrazanSastavGradaSeOdbija(t *testing.T) {
+	s := strings.Replace(string(podaci.BazaJSON), `"Istočna Ilidža",
+          "Istočno Novo Sarajevo"`, `"Nepostojeća opština",
+          "Istočno Novo Sarajevo"`, 1)
+	if _, err := baza.Ucitaj([]byte(s)); err == nil || !strings.Contains(err.Error(), "Nepostojeća") {
+		t.Fatalf("očekivana greška za nepostojeću opštinu u sastavu, dobijeno %v", err)
 	}
 }
 
@@ -151,6 +168,12 @@ func TestPretraga(t *testing.T) {
 		{"723117", "Budžet Federacije BiH", baza.EntitetFBiH},
 		{"medjugorje", "Čitluk", baza.EntitetFBiH},
 		{"pomoc", "Kako popuniti uplatnicu", baza.EntitetBiH},
+		{"01028", "Tomislavgrad", baza.EntitetFBiH},
+		{"1028", "Tomislavgrad", baza.EntitetFBiH},
+		{"00028", "Doboj", baza.EntitetRS},
+		{"02099", "Brčko distrikt BiH", baza.EntitetBD},
+		{"istocno sarajevo", "Istočno Sarajevo", baza.EntitetRS},
+		{"grad sarajevo", "Grad Sarajevo", baza.EntitetFBiH},
 		{"kupres", "Kupres", baza.EntitetFBiH},
 		{"zen", "Zenica", baza.EntitetFBiH},
 		{"doboj", "Doboj", baza.EntitetRS},
@@ -179,6 +202,10 @@ func TestPretragaIstoImeUObaEntiteta(t *testing.T) {
 		if !fbih || !rs {
 			t.Errorf("%q: očekivani i FBiH i RS rezultat među prvima", upit)
 		}
+	}
+	// Kratka šifra 028 postoji u oba šifarnika: Tomislavgrad (01028) i Doboj (00028).
+	if r := b.Trazi("028"); len(r) != 2 {
+		t.Fatalf("028: očekivana 2 rezultata, dobijeno %d", len(r))
 	}
 	// Šifra 094 postoji u oba šifarnika: Tuzla (FBiH) i Sokolac (RS).
 	for _, upit := range []string{"094", "94"} {
@@ -220,7 +247,7 @@ func TestPrikazOpstineFBiH(t *testing.T) {
 	}
 	for i, o := range ocekivano {
 		k := p.Kartice[i]
-		if k.Polja[0].Vrijednost != o.racun || k.Polja[1].Vrijednost != o.vrsta || k.Polja[2].Vrijednost != "094" {
+		if k.Polja[0].Vrijednost != o.racun || k.Polja[1].Vrijednost != o.vrsta || k.Polja[2].Vrijednost != "01094" {
 			t.Errorf("kartica %d (%s): %s / %s / %s", i, k.Naslov, k.Polja[0].Vrijednost, k.Polja[1].Vrijednost, k.Polja[2].Vrijednost)
 		}
 		if k.Polja[0].Kopija != baza.Cifre(o.racun) {
@@ -241,16 +268,36 @@ func TestPrikazOstalih(t *testing.T) {
 		}
 	}
 	rs := b.Prikazi(prvi(t, b, "banja luka"))
-	if len(rs.Kartice) != 2 || rs.Kartice[0].Polja[2].Vrijednost != "002" || len(rs.Kartice[0].Ostali) != 7 {
+	if len(rs.Kartice) != 2 || rs.Kartice[0].Polja[2].Vrijednost != "00002" || len(rs.Kartice[0].Ostali) != 7 {
 		t.Fatalf("Banja Luka: neočekivan prikaz %+v", rs.Kartice)
 	}
 	bd := b.Prikazi(prvi(t, b, "brcko"))
-	if bd.Kartice[0].Polja[2].Vrijednost != "099" || !bd.Kartice[0].Polja[0].Upozorenje {
+	if bd.Kartice[0].Polja[2].Vrijednost != "02099" || !bd.Kartice[0].Polja[0].Upozorenje {
 		t.Fatalf("Brčko: neočekivan prikaz %+v", bd.Kartice[0])
 	}
 	gs := b.Prikazi(prvi(t, b, "grad sarajevo"))
 	if len(gs.Kartice) != 1 || gs.Kartice[0].Polja[2].Kopija != "" {
 		t.Fatalf("Grad Sarajevo: neočekivan prikaz %+v", gs.Kartice)
+	}
+	if len(gs.Tabele) != 1 || len(gs.Tabele[0].Redovi) != 4 {
+		t.Fatalf("Grad Sarajevo: očekivana tabela sa 4 opštine, dobijeno %+v", gs.Tabele)
+	}
+	is := b.Prikazi(prvi(t, b, "istocno sarajevo"))
+	if len(is.Kartice) != 2 || is.Kartice[0].Polja[2].Kopija != "" || is.Kartice[1].Polja[2].Kopija != "" {
+		t.Fatalf("Istočno Sarajevo: šifra opštine se ne smije nuditi za kopiranje: %+v", is.Kartice)
+	}
+	if len(is.Tabele) != 1 || len(is.Tabele[0].Redovi) != 6 || is.Tabele[0].Redovi[1][1].Tekst != "00088" {
+		t.Fatalf("Istočno Sarajevo: očekivana tabela sa 6 opština (Istočno Novo Sarajevo 00088), dobijeno %+v", is.Tabele)
+	}
+	// Opštine grada se nalaze i pretragom po nazivu grada.
+	nadjeno := false
+	for _, u := range b.Trazi("istocno sarajevo") {
+		if u.Naziv == "Pale" {
+			nadjeno = true
+		}
+	}
+	if !nadjeno {
+		t.Fatal("pretraga 'istocno sarajevo' treba da prikaže i Pale")
 	}
 }
 

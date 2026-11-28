@@ -7,11 +7,12 @@
 <p align="center"><img src="docs/snimak.png" width="90%" alt="Pretraga: Tuzla"></p>
 
 ## Glavne funkcije
-* **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. Kuca se bilo šta – *Tuzla*, *Banja Luka*, *Brčko*, *TK*, *KS*, *K10*, *FUP*, *MUP RS*, šifra opštine (*094*), dio računa (*132-100*) ili vrsta prihoda (*723117*) – i rezultati se pojavljuju odmah, dok se kuca.
+* **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. Kuca se bilo šta – *Tuzla*, *Banja Luka*, *Brčko*, *TK*, *KS*, *K10*, *FUP*, *MUP RS*, šifra opštine (*01028* ili samo *028*), dio računa (*132-100*) ili vrsta prihoda (*723117*) – i rezultati se pojavljuju odmah, dok se kuca.
 * **Pametna pretraga:** ne zavisi od velikih/malih slova, kvačica (*Siroki* = *Široki*, *Medjugorje* = *Međugorje*) ni pisma (*Бања Лука* = *Banja Luka*), a podnosi i greške u kucanju (*Tulza*, *Bijeljna*). Isti nazivi u oba entiteta (Kupres, Novi Grad, Trnovo, šifra 094...) prikazuju se jedan pored drugog sa oznakom **FBiH** / **RS**.
 * **Gotove uplatnice:** za svaku opštinu prikazuje se po jedna kartica za svaki organ koji je mogao izdati nalog (npr. u FBiH: *kantonalni organ*, *federalni organ*, *opštinski organ*), sa svim poljima uplatnice. Službenik samo izabere karticu prema organu sa naloga.
+* **Šifre opština kao u softveru pošte:** 5 cifara – `00` + šifra za RS (Doboj `00028`), `01` + šifra za FBiH (Tomislavgrad `01028`), `02` za Brčko (`02099`). Kratka šifra (`028`) prikazuje opštine iz oba entiteta.
 * **Klik = kopiraj:** klik na račun, šifru ili vrstu prihoda kopira vrijednost (račun se kopira kao 16 cifara, bez crtica).
-* **Upozorenja tamo gdje treba:** razlike u pravilima su istaknute (u FBiH opština = mjesto prekršaja, u RS = prebivalište uplatioca; nepotvrđen račun Brčko distrikta; Grad Sarajevo nema šifru...).
+* **Upozorenja tamo gdje treba:** razlike u pravilima su istaknute (u FBiH opština = mjesto prekršaja, u RS = prebivalište uplatioca; nepotvrđen račun Brčko distrikta; Grad Sarajevo i Grad Istočno Sarajevo nemaju vlastitu šifru – prikazuju se opštine koje ih čine...).
 * **Tastatura:** `↑` `↓` izbor rezultata, `PgUp` `PgDn`, `Esc` briše pretragu, `Ctrl+A`, `F5` provjera nove baze.
 * **Automatsko ažuriranje baze:** jednom dnevno, pri prvom pokretanju, aplikacija u pozadini provjerava da li na GitHubu postoji nova verzija baze i preuzima je. Ako nema interneta, radi dalje sa posljednjom sačuvanom (ili ugrađenom) bazom.
 * **Bez instalacije i zavisnosti:** jedan `.exe` (32-bitni) koji radi na **Windowsu 7, 8, 8.1, 10 i 11** (32 i 64 bit), bez .NET-a, Jave ili bilo kakvih dodatnih biblioteka.
@@ -29,7 +30,7 @@ Svi podaci su u **`podaci/baza.json`**. Fajl je potpisan (RSA-3072 + SHA-256), a
 
 Postupak kad se podaci promijene (npr. kvartalne izmjene računa u FBiH):
 
-1. Izmijeniti `podaci/baza.json` i **povećati `"verzija"`** (npr. `1` → `2`) i `"datum"`.
+1. Izmijeniti `podaci/baza.json` i **povećati `"verzija"`** (npr. `2` → `3`) i `"datum"` (format `DD-MM-GGGG`, npr. `"15-01-2027"`). Šifre opština su 5-cifrene (`00…` RS, `01…` FBiH, `02…` Brčko); grad bez vlastite šifre ima `"sifra": ""` i listu `"sastav"` sa opštinama koje ga čine. Fajl čuvati kao UTF-8 bez BOM-a.
 2. Potpisati (potreban [Go](https://go.dev/dl/) i privatni ključ):
    ```
    go run ./alati/potpis potpisi

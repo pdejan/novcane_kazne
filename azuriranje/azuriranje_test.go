@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"strings"
+	"regexp"
 	"testing"
 	"time"
 
@@ -43,8 +43,10 @@ func (tk testKljuc) provjera() Provjera {
 	return func(s []byte, p string) (*baza.Baza, error) { return baza.UcitajPotpisanuKljucem(s, p, tk.pub) }
 }
 
+var reVerzija = regexp.MustCompile(`"verzija": *\d+,`)
+
 func bazaVerzije(v string) []byte {
-	return []byte(strings.Replace(string(podaci.BazaJSON), `"verzija": 1,`, `"verzija": `+v+`,`, 1))
+	return reVerzija.ReplaceAll(podaci.BazaJSON, []byte(`"verzija": `+v+`,`))
 }
 
 func server(t *testing.T, sadrzaj []byte, potpis string) *httptest.Server {

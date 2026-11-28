@@ -121,6 +121,22 @@ func (b *Baza) izgradiIndeks() {
 		kontek []string
 	}
 	var opstine []opUnos
+	// Opštine koje čine grad bez vlastite šifre dobijaju naziv grada kao
+	// kontekst, pa ih pretraga "Istočno Sarajevo" / "Grad Sarajevo" prikazuje.
+	gradoviFBiH := map[string][]string{}
+	for _, k := range b.FBiH.Kantoni {
+		for _, g := range k.Opstine {
+			for _, ime := range g.Sastav {
+				gradoviFBiH[k.Naziv+"/"+ime] = append(gradoviFBiH[k.Naziv+"/"+ime], g.Naziv)
+			}
+		}
+	}
+	gradoviRS := map[string][]string{}
+	for _, g := range b.RS.Opstine {
+		for _, ime := range g.Sastav {
+			gradoviRS[ime] = append(gradoviRS[ime], g.Naziv)
+		}
+	}
 	for i := range b.FBiH.Kantoni {
 		k := &b.FBiH.Kantoni[i]
 		for j := range k.Opstine {
@@ -130,6 +146,7 @@ func (b *Baza) izgradiIndeks() {
 				pod += " · šifra " + o.Sifra
 			}
 			kont := append([]string{k.Naziv, k.Oznaka, "FBiH Federacija"}, k.Alias...)
+			kont = append(kont, gradoviFBiH[k.Naziv+"/"+o.Naziv]...)
 			opstine = append(opstine, opUnos{
 				x: &Unos{Vrsta: UnosOpstinaFBiH, Entitet: EntitetFBiH, Naziv: o.Naziv, Sifra: o.Sifra,
 					Podnaslov: pod, kanton: k, opstina: o,
@@ -147,9 +164,9 @@ func (b *Baza) izgradiIndeks() {
 		}
 		opstine = append(opstine, opUnos{
 			x: &Unos{Vrsta: UnosOpstinaRS, Entitet: EntitetRS, Naziv: o.Naziv, Sifra: o.Sifra,
-				Podnaslov: "Republika Srpska · " + vrsta + " · šifra " + o.Sifra, rsOp: o,
+				Podnaslov: podnaslovRS(vrsta, o.Sifra), rsOp: o,
 				tudji: racuniRS(b), vrste: []string{b.RS.VrstaZakon, b.RS.VrstaOpstina}},
-			alias: o.Alias, kontek: []string{"RS Republika Srpska"},
+			alias: o.Alias, kontek: append([]string{"RS Republika Srpska"}, gradoviRS[o.Naziv]...),
 		})
 	}
 	sort.SliceStable(opstine, func(i, j int) bool {
@@ -159,6 +176,13 @@ func (b *Baza) izgradiIndeks() {
 		nov(o.x, o.alias, o.kontek...)
 	}
 	b.unosi = u
+}
+
+func podnaslovRS(vrsta, sifra string) string {
+	if sifra == "" {
+		return "Republika Srpska · " + vrsta + " · bez vlastite šifre"
+	}
+	return "Republika Srpska · " + vrsta + " · šifra " + sifra
 }
 
 func racuniRS(b *Baza) []string {
@@ -318,8 +342,14 @@ func bodujToken(u *Unos, t string) int {
 
 func bodujBroj(u *Unos, t string) int {
 	naj := 0
-	if u.Sifra != "" && len(t) <= 3 {
-		if u.Sifra == t || u.Sifra == strings.Repeat("0", 3-len(t))+t {
+	// Šifre su 5-cifrene (00 RS, 01 FBiH, 02 BD + šifra iz šifarnika).
+	// Puna šifra (01028, ili 1028 bez vodeće nule) pogađa tačno jednu opštinu;
+	// kratka (028, 28) pogađa šifarnik u svim entitetima.
+	if s := u.Sifra; s != "" {
+		switch {
+		case len(t) >= 4 && len(t) <= 5 && s == strings.Repeat("0", 5-len(t))+t:
+			naj = 95
+		case len(t) <= 3 && len(s) == 5 && s[2:] == strings.Repeat("0", 3-len(t))+t:
 			naj = 90
 		}
 	}
