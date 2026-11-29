@@ -160,6 +160,10 @@ func (b *Baza) izgradiIndeks() {
 // reKanton prepoznaje upit oblika "k 7", "kan7", "kanton 7" (normalizovan).
 var reKanton = regexp.MustCompile(`^k(a(n(t(o(n)?)?)?)?)? ?0*(\d{1,2})$`)
 
+// reBrojKantona: upit od jedne ili dvije cifre ("1", "09", "10"); tri cifre
+// ("010", "094") su uvijek pretraga po šifri opštine.
+var reBrojKantona = regexp.MustCompile(`^(?:0([1-9])|([1-9][0-9]?))$`)
+
 // kantonUpit vraća broj kantona ako je upit "k/kan/kanton + broj", inače "".
 func kantonUpit(q string) string {
 	if m := reKanton.FindStringSubmatch(q); m != nil {
@@ -286,6 +290,23 @@ func (b *Baza) Trazi(upit string) []*Unos {
 	for i, p := range rez {
 		out[i] = p.u
 	}
+	// Sam broj kantona ("1", "10"): opštine sa tom šifrom ostaju na vrhu,
+	// a ispod njih kanton i sve njegove opštine – isto kao "k1"/"kanton 1".
+	if m := reBrojKantona.FindStringSubmatch(q); m != nil {
+		if kant := b.kantonIOpstine(m[1] + m[2]); len(kant) > 0 {
+			u := map[*Unos]bool{}
+			for _, k := range kant {
+				u[k] = true
+			}
+			var vrh []*Unos
+			for _, x := range out {
+				if !u[x] {
+					vrh = append(vrh, x)
+				}
+			}
+			out = append(vrh, kant...)
+		}
+	}
 	return out
 }
 
@@ -356,7 +377,7 @@ func bodujBroj(u *Unos, t string) int {
 	naj := 0
 	// Broj kantona: sam broj ("9") prikazuje kanton iza opština sa tom
 	// šifrom (85 < 90); uz "k/kan/kanton" kanton ide prvi (vidi kantonUpit).
-	if u.brojKant != "" && strings.TrimLeft(t, "0") == u.brojKant {
+	if u.brojKant != "" && len(t) <= 2 && strings.TrimLeft(t, "0") == u.brojKant {
 		naj = 85
 	}
 	// Šifre su 5-cifrene (00 RS, 01 FBiH, 02 BD + šifra iz šifarnika).
