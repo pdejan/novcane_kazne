@@ -333,9 +333,10 @@ func bodujToken(u *Unos, t string) int {
 
 func bodujBroj(u *Unos, t string) int {
 	naj := 0
-	// Broj kantona ("9", "kanton 9", "kan 9") – ispred opština sa tom šifrom.
+	// Broj kantona: sam broj ("9") prikazuje kanton iza opština sa tom
+	// šifrom (85 < 90); uz "k/kan/kanton" kanton ide prvi (vidi kantonUpit).
 	if u.brojKant != "" && strings.TrimLeft(t, "0") == u.brojKant {
-		naj = 95
+		naj = 85
 	}
 	// Šifre su 5-cifrene (00 RS, 01 FBiH, 02 BD + šifra iz šifarnika).
 	// Puna šifra (01028, ili 1028 bez vodeće nule) pogađa tačno jednu opštinu;

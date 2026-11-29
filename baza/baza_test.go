@@ -216,9 +216,6 @@ func TestPretraga(t *testing.T) {
 		{"k 7", "Hercegovačko-neretvanski kanton", baza.EntitetFBiH},
 		{"kanton7", "Hercegovačko-neretvanski kanton", baza.EntitetFBiH},
 		{"kanto 3", "Tuzlanski kanton", baza.EntitetFBiH},
-		{"9", "Kanton Sarajevo", baza.EntitetFBiH},
-		{"1", "Unsko-sanski kanton", baza.EntitetFBiH},
-		{"10", "Kanton 10 / Hercegbosanski", baza.EntitetFBiH},
 		{"01028", "Tomislavgrad", baza.EntitetFBiH},
 		{"1028", "Tomislavgrad", baza.EntitetFBiH},
 		{"00028", "Doboj", baza.EntitetRS},
@@ -284,10 +281,12 @@ func TestBrojKantonaSamoKanton(t *testing.T) {
 	if r := b.Trazi("kanton 9"); len(r) != 1 {
 		t.Fatalf("kanton 9: očekivan 1 rezultat, dobijeno %d", len(r))
 	}
-	// Sam broj: prvo kanton, a opštine sa tom šifrom i dalje u rezultatima.
-	r := b.Trazi("1")
-	if len(r) < 2 || r[0].Vrsta != baza.UnosKanton || r[1].Vrsta == baza.UnosKanton {
-		t.Fatalf("1: očekivan kanton pa opštine, dobijeno %d rezultata", len(r))
+	// Sam broj: prvo opštine sa tom šifrom, kanton odmah iza njih.
+	for upit, kanton := range map[string]string{"1": "Unsko-sanski kanton", "9": "Kanton Sarajevo", "10": "Kanton 10 / Hercegbosanski"} {
+		r := b.Trazi(upit)
+		if len(r) < 2 || r[0].Vrsta == baza.UnosKanton || r[len(r)-1].Naziv != kanton {
+			t.Fatalf("%s: očekivane opštine pa %s na kraju, dobijeno %d rezultata", upit, kanton, len(r))
+		}
 	}
 }
 
