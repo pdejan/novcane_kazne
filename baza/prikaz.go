@@ -295,7 +295,7 @@ func (b *Baza) karticaRSZakon(o *OpstinaRS) Kartica {
 			poljeKod(oznBudzetska, r.BudzetskaOrg, ""),
 			poljeUputa(oznPoziv, "Sa naloga", r.PozivNaBroj),
 		},
-		OstaliNaslov: "Ostali računi javnih prihoda RS (svi su ispravni)",
+		OstaliNaslov: "Ostali računi javnih prihoda RS",
 		Ostali:       b.ostaliRacuniRS(0),
 	}
 }

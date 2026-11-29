@@ -7,7 +7,7 @@
 <p align="center"><img src="docs/snimak.png" width="90%" alt="Pretraga: Tuzla"></p>
 
 ## Glavne funkcije
-* **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. Kuca se bilo šta – *Tuzla*, *Banja Luka*, *Brčko*, *TK*, *KS*, *K10*, *FUP*, *MUP RS*, šifra opštine (*01028* ili samo *028*), dio računa (*132-100*) ili vrsta prihoda (*723117*) – i rezultati se pojavljuju odmah, dok se kuca.
+* **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. Kuca se bilo šta – *Tuzla*, *Banja Luka*, *Brčko*, *TK*, *KS*, *K10*, *kanton 9* (ili samo *9* – tada prvo opštine sa tom šifrom, pa kanton), *FUP*, *MUP RS*, šifra opštine (*01028* ili samo *028*), dio računa (*132-100*) ili vrsta prihoda (*723117*) – i rezultati se pojavljuju odmah, dok se kuca.
 * **Pametna pretraga:** ne zavisi od velikih/malih slova, kvačica (*Siroki* = *Široki*, *Medjugorje* = *Međugorje*) ni pisma (*Бања Лука* = *Banja Luka*), a podnosi i greške u kucanju (*Tulza*, *Bijeljna*). Isti nazivi u oba entiteta (Kupres, Novi Grad, Trnovo, šifra 094...) prikazuju se jedan pored drugog sa oznakom **FBiH** / **RS**.
 * **Gotove uplatnice:** za svaku opštinu prikazuje se po jedna kartica za svaki organ koji je mogao izdati nalog (npr. u FBiH: *kantonalni organ*, *federalni organ*, *opštinski organ*), sa svim poljima uplatnice. Ispod naziva organa stoje najčešći primjeri takvih kazni (npr. *brzina, pojas, mobitel*), pa službenik odmah izabere pravu karticu.
 * **Šifre opština kao u softveru pošte:** 5 cifara – `00` + šifra za RS (Doboj `00028`), `01` + šifra za FBiH (Tomislavgrad `01028`), `02` za Brčko (`02099`). Kratka šifra (`028`) prikazuje opštine iz oba entiteta.
