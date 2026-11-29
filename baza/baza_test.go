@@ -277,9 +277,42 @@ func min(a, b int) int {
 
 func TestBrojKantonaSamoKanton(t *testing.T) {
 	b := ucitaj(t)
-	// "kanton 9" daje samo Kanton Sarajevo, ne i opštine sa šifrom 009.
-	if r := b.Trazi("kanton 9"); len(r) != 1 {
-		t.Fatalf("kanton 9: očekivan 1 rezultat, dobijeno %d", len(r))
+	// "k10", "k 10", "kan 10", "kanton 10" daju isto: kanton pa njegove opštine.
+	nazivi := func(r []*baza.Unos) string {
+		var s []string
+		for _, u := range r {
+			s = append(s, u.Naziv)
+		}
+		return strings.Join(s, ", ")
+	}
+	for _, grupa := range [][]string{
+		{"k10", "k 10", "kan 10", "kanton 10", "Kanton 10"},
+		{"k9", "k 9", "kant 9", "kanton 9", "kanton09"},
+		{"k1", "k 1", "kan 1", "kanton 1"},
+	} {
+		prvi := b.Trazi(grupa[0])
+		for _, upit := range grupa[1:] {
+			if got := nazivi(b.Trazi(upit)); got != nazivi(prvi) {
+				t.Errorf("%q daje %q, a %q daje %q", upit, got, grupa[0], nazivi(prvi))
+			}
+		}
+		if len(prvi) < 2 || prvi[0].Vrsta != baza.UnosKanton {
+			t.Fatalf("%s: očekivan kanton pa opštine, dobijeno %q", grupa[0], nazivi(prvi))
+		}
+		for _, u := range prvi[1:] {
+			if u.Vrsta != baza.UnosOpstinaFBiH {
+				t.Errorf("%s: neočekivan unos %s", grupa[0], u.Naziv)
+			}
+		}
+	}
+	// Kanton Sarajevo: 9 opština + Grad Sarajevo; "k1" ne smije povući i Kanton 10.
+	if r := b.Trazi("kanton 9"); len(r) != 11 {
+		t.Fatalf("kanton 9: očekivano 11 unosa (kanton + 10), dobijeno %d: %s", len(r), nazivi(r))
+	}
+	for _, u := range b.Trazi("k1") {
+		if u.Naziv == "Kanton 10 / Hercegbosanski" || u.Naziv == "Livno" {
+			t.Fatalf("k1 ne smije prikazati %s", u.Naziv)
+		}
 	}
 	// Sam broj: prvo opštine sa tom šifrom, kanton odmah iza njih.
 	for upit, kanton := range map[string]string{"1": "Unsko-sanski kanton", "9": "Kanton Sarajevo", "10": "Kanton 10 / Hercegbosanski"} {
