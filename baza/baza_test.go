@@ -314,11 +314,21 @@ func TestBrojKantonaSamoKanton(t *testing.T) {
 			t.Fatalf("k1 ne smije prikazati %s", u.Naziv)
 		}
 	}
-	// Sam broj: prvo opštine sa tom šifrom, kanton odmah iza njih.
-	for upit, kanton := range map[string]string{"1": "Unsko-sanski kanton", "9": "Kanton Sarajevo", "10": "Kanton 10 / Hercegbosanski"} {
-		r := b.Trazi(upit)
-		if len(r) < 2 || r[0].Vrsta == baza.UnosKanton || r[len(r)-1].Naziv != kanton {
-			t.Fatalf("%s: očekivane opštine pa %s na kraju, dobijeno %d rezultata", upit, kanton, len(r))
+	// Sam broj: prvo opštine sa tom šifrom, pa kanton i sve njegove opštine
+	// (kraj liste je identičan pretrazi "k1"/"kanton 1").
+	for upit, k := range map[string]string{"1": "k1", "9": "k9", "10": "k10", "01": "k1"} {
+		r, kant := b.Trazi(upit), b.Trazi(k)
+		if len(r) <= len(kant) || r[0].Vrsta == baza.UnosKanton {
+			t.Fatalf("%s: očekivane opštine sa šifrom na vrhu, pa kanton; dobijeno %s", upit, nazivi(r))
+		}
+		if got, want := nazivi(r[len(r)-len(kant):]), nazivi(kant); got != want {
+			t.Errorf("%s: kraj liste %q, očekivano %q", upit, got, want)
+		}
+	}
+	// Tri cifre su samo šifra opštine.
+	for _, u := range b.Trazi("010") {
+		if u.Vrsta == baza.UnosKanton {
+			t.Fatalf("010 ne smije prikazati kanton")
 		}
 	}
 }
