@@ -1,6 +1,7 @@
 package baza
 
 import (
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -56,6 +57,7 @@ type Unos struct {
 	kontekst   []string // riječi konteksta: kanton, entitet...
 	racuni     []string // cifre vlastitih računa unosa
 	tudji      []string // cifre računa koji se pojavljuju u unosu, a pripadaju višem nivou
+	brojKant   string   // redni broj kantona ("9" za K9), da pretraga "9" / "kanton 9" nađe kanton
 	vrste      []string // vrste prihoda koje se pojavljuju u unosu
 	redoslijed int
 }
@@ -87,7 +89,7 @@ func (b *Baza) izgradiIndeks() {
 	f := b.FBiH.Federacija
 	for i := range b.FBiH.Kantoni {
 		k := &b.FBiH.Kantoni[i]
-		nov(&Unos{Vrsta: UnosKanton, Entitet: EntitetFBiH, Naziv: k.Naziv, kanton: k,
+		nov(&Unos{Vrsta: UnosKanton, Entitet: EntitetFBiH, Naziv: k.Naziv, kanton: k, brojKant: brojKantona(k.Oznaka),
 			Podnaslov: "Kantonalne kazne · " + k.Oznaka,
 			racuni:    []string{Cifre(k.Racun)}, vrste: []string{b.FBiH.VrstaKanton}},
 			append([]string{k.Oznaka}, k.Alias...), "FBiH Federacija kanton")
@@ -155,6 +157,26 @@ func (b *Baza) izgradiIndeks() {
 	b.unosi = u
 }
 
+// reKanton prepoznaje upit oblika "k 7", "kan7", "kanton 7" (normalizovan).
+var reKanton = regexp.MustCompile(`^k(a(n(t(o(n)?)?)?)?)? ?0*(\d{1,2})$`)
+
+// kantonUpit vraća broj kantona ako je upit "k/kan/kanton + broj", inače "".
+func kantonUpit(q string) string {
+	if m := reKanton.FindStringSubmatch(q); m != nil {
+		return m[len(m)-1]
+	}
+	return ""
+}
+
+// brojKantona iz oznake "K9" vraća "9" (prazno ako oznaka nije tog oblika).
+func brojKantona(oznaka string) string {
+	n := strings.TrimLeft(strings.TrimPrefix(strings.ToUpper(oznaka), "K"), "0")
+	if n == "" || Cifre(n) != n {
+		return ""
+	}
+	return n
+}
+
 func racuniRS(b *Baza) []string {
 	var r []string
 	for _, x := range b.RS.Racuni {
@@ -189,6 +211,7 @@ func (b *Baza) Trazi(upit string) []*Unos {
 		tokeni = []string{spojeno}
 	}
 
+	kant := kantonUpit(q)
 	type pogodak struct {
 		u     *Unos
 		bodov int
@@ -221,6 +244,9 @@ func (b *Baza) Trazi(upit string) []*Unos {
 			if a == q && bonus < 280 {
 				bonus = 280
 			}
+		}
+		if kant != "" && u.brojKant == kant {
+			bonus += 300 // "k 7", "kan 7", "kanton 7": traženi kanton uvijek prvi
 		}
 		rez = append(rez, pogodak{u, ukupno + bonus})
 	}
@@ -307,6 +333,10 @@ func bodujToken(u *Unos, t string) int {
 
 func bodujBroj(u *Unos, t string) int {
 	naj := 0
+	// Broj kantona ("9", "kanton 9", "kan 9") – ispred opština sa tom šifrom.
+	if u.brojKant != "" && strings.TrimLeft(t, "0") == u.brojKant {
+		naj = 95
+	}
 	// Šifre su 5-cifrene (00 RS, 01 FBiH, 02 BD + šifra iz šifarnika).
 	// Puna šifra (01028, ili 1028 bez vodeće nule) pogađa tačno jednu opštinu;
 	// kratka (028, 28) pogađa šifarnik u svim entitetima.
