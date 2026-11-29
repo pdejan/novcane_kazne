@@ -168,6 +168,24 @@ func kantonUpit(q string) string {
 	return ""
 }
 
+// kantonIOpstine vraća kanton sa datim brojem i sve njegove opštine.
+func (b *Baza) kantonIOpstine(broj string) []*Unos {
+	var kanton *Unos
+	var opstine []*Unos
+	for _, u := range b.unosi {
+		switch {
+		case u.Vrsta == UnosKanton && u.brojKant == broj:
+			kanton = u
+		case u.Vrsta == UnosOpstinaFBiH && u.kanton != nil && brojKantona(u.kanton.Oznaka) == broj:
+			opstine = append(opstine, u)
+		}
+	}
+	if kanton == nil {
+		return nil
+	}
+	return append([]*Unos{kanton}, opstine...)
+}
+
 // brojKantona iz oznake "K9" vraća "9" (prazno ako oznaka nije tog oblika).
 func brojKantona(oznaka string) string {
 	n := strings.TrimLeft(strings.TrimPrefix(strings.ToUpper(oznaka), "K"), "0")
@@ -211,7 +229,13 @@ func (b *Baza) Trazi(upit string) []*Unos {
 		tokeni = []string{spojeno}
 	}
 
-	kant := kantonUpit(q)
+	// "k10", "k 10", "kan 10", "kanton 10" – svi daju isto: kanton pa
+	// njegove opštine (abecedno).
+	if kant := kantonUpit(q); kant != "" {
+		if r := b.kantonIOpstine(kant); len(r) > 0 {
+			return r
+		}
+	}
 	type pogodak struct {
 		u     *Unos
 		bodov int
@@ -244,9 +268,6 @@ func (b *Baza) Trazi(upit string) []*Unos {
 			if a == q && bonus < 280 {
 				bonus = 280
 			}
-		}
-		if kant != "" && u.brojKant == kant {
-			bonus += 300 // "k 7", "kan 7", "kanton 7": traženi kanton uvijek prvi
 		}
 		rez = append(rez, pogodak{u, ukupno + bonus})
 	}
