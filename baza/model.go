@@ -35,12 +35,16 @@ type Federacija struct {
 }
 
 type Kanton struct {
-	Oznaka  string        `json:"oznaka"`
-	Naziv   string        `json:"naziv"`
-	Alias   []string      `json:"alias"`
-	Banka   string        `json:"banka"`
-	Racun   string        `json:"racun"`
-	Opstine []OpstinaFBiH `json:"opstine"`
+	Oznaka string   `json:"oznaka"`
+	Naziv  string   `json:"naziv"`
+	Alias  []string `json:"alias"`
+	Banka  string   `json:"banka"`
+	Racun  string   `json:"racun"`
+	// BudzetskaOrg: šifra budžetske organizacije koju kanton traži uz
+	// kantonalne kazne (723123), npr. "1201001" ili "1501001 ili 1502001".
+	// Prazno = opšte pravilo FBiH (fbih.budzetska_org).
+	BudzetskaOrg string        `json:"budzetska_org,omitempty"`
+	Opstine      []OpstinaFBiH `json:"opstine"`
 }
 
 type OpstinaFBiH struct {

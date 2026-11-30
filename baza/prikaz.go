@@ -121,6 +121,19 @@ func (b *Baza) poljeBudzetskaFBiH() Polje {
 	return poljeKod(oznBudzetska, vr, opis)
 }
 
+// poljeBudzetskaKanton: kantoni u praksi traže vlastitu šifru budžetske
+// organizacije uz 723123; ako je nema u bazi, važi opšte pravilo FBiH.
+func (b *Baza) poljeBudzetskaKanton(k *Kanton) Polje {
+	if k.BudzetskaOrg == "" {
+		return b.poljeBudzetskaFBiH()
+	}
+	vr, opis := k.BudzetskaOrg, "Šifra koju traži "+k.Naziv
+	if i := strings.Index(vr, " ili "); i > 0 {
+		vr, opis = vr[:i], "ili "+strings.TrimSpace(vr[i+5:])+" – "+opis
+	}
+	return poljeKod(oznBudzetska, vr, opis)
+}
+
 func (b *Baza) poljePozivFBiH() Polje {
 	return poljeUputa(oznPoziv, "Sa naloga", b.FBiH.PozivNaBroj)
 }
@@ -142,7 +155,7 @@ func (b *Baza) karticaKanton(k *Kanton, o *OpstinaFBiH) Kartica {
 			poljeRacun(k.Racun, k.Banka),
 			poljeKod(oznVrsta, b.FBiH.VrstaKanton, ""),
 			b.poljeOpstinaFBiH(o),
-			b.poljeBudzetskaFBiH(),
+			b.poljeBudzetskaKanton(k),
 			b.poljePozivFBiH(),
 		},
 	}
