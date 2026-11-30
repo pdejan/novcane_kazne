@@ -130,6 +130,45 @@ func TestPrimjeriNaKarticama(t *testing.T) {
 	}
 }
 
+func TestBudzetskaOrgKantona(t *testing.T) {
+	b := ucitaj(t)
+	ocekivano := map[string]struct{ vr, opis string }{
+		"bihac":         {"1201001", ""},
+		"orasje":        {"1301001", ""},
+		"tuzla":         {"0000000", ""},
+		"zenica":        {"1501001", "ili 1502001"},
+		"gorazde":       {"1401001", ""},
+		"travnik":       {"1201001", ""},
+		"grad mostar":   {"1401001", ""},
+		"siroki brijeg": {"1301001", ""},
+		"centar":        {"9999999", ""},
+		"livno":         {"1201001", ""},
+	}
+	for upit, o := range ocekivano {
+		p := b.Prikazi(prvi(t, b, upit))
+		kant, fed, opst := p.Kartice[0], p.Kartice[1], p.Kartice[2]
+		if kant.Polja[3].Vrijednost != o.vr || kant.Polja[3].Kopija != o.vr {
+			t.Errorf("%s: kantonalna budžetska org. %q, očekivano %q", upit, kant.Polja[3].Vrijednost, o.vr)
+		}
+		if o.opis != "" && !strings.HasPrefix(kant.Polja[3].Opis, o.opis) {
+			t.Errorf("%s: opis %q treba početi sa %q", upit, kant.Polja[3].Opis, o.opis)
+		}
+		// federalni i opštinski organ i dalje po opštem pravilu
+		if fed.Polja[3].Vrijednost != "0000000" || opst.Polja[3].Vrijednost != "0000000" {
+			t.Errorf("%s: federalna/opštinska budžetska org. se ne smije mijenjati", upit)
+		}
+	}
+	// stranica kantona koristi istu šifru
+	if v := b.Prikazi(prvi(t, b, "k4")).Kartice[0].Polja[3].Vrijednost; v != "1501001" {
+		t.Errorf("K4: %q", v)
+	}
+	// pogrešan format se ne prihvata
+	s := strings.Replace(string(podaci.BazaJSON), `"budzetska_org": "1301001"`, `"budzetska_org": "13010"`, 1)
+	if _, err := baza.Ucitaj([]byte(s)); err == nil || !strings.Contains(err.Error(), "budzetska_org") {
+		t.Fatalf("očekivana greška za neispravnu budzetska_org, dobijeno %v", err)
+	}
+}
+
 func TestDatum(t *testing.T) {
 	for in, want := range map[string]string{"28-11-2026": "28.11.2026.", "2026-11-27": "27.11.2026.", "x": "x"} {
 		if got := baza.FormatDatuma(in); got != want {

@@ -130,6 +130,14 @@ func (b *Baza) Provjeri() []string {
 		obavezno(gdje, "naziv", k.Naziv)
 		obavezno(gdje, "banka", k.Banka)
 		racun(gdje, k.Racun)
+		if k.BudzetskaOrg != "" {
+			for _, dio := range strings.Split(k.BudzetskaOrg, " ili ") {
+				if len(dio) != 7 || Cifre(dio) != dio {
+					dodaj("%s: budzetska_org %q mora biti 7 cifara (ili \"X ili Y\")", gdje, k.BudzetskaOrg)
+					break
+				}
+			}
+		}
 		if len(k.Opstine) == 0 {
 			dodaj("%s: nema opština", gdje)
 		}

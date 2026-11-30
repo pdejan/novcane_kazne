@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "verzija": 3,
+  "verzija": 4,
   "datum": "28-11-2026",
   "uskladjeno": "Usklađeno sa važećim propisima – novembar 2026.",
   "fbih": {
@@ -28,6 +28,7 @@
         "alias": ["USK"],
         "banka": "UniCredit Bank d.d.",
         "racun": "338-000-2210005-877",
+        "budzetska_org": "1201001",
         "opstine": [
           {
             "naziv": "Bihać",
@@ -85,6 +86,7 @@
         "alias": ["PK", "Posavina"],
         "banka": "UniCredit Bank d.d.",
         "racun": "338-000-2210457-121",
+        "budzetska_org": "1301001",
         "opstine": [
           {
             "naziv": "Domaljevac-Šamac",
@@ -113,6 +115,7 @@
         "alias": ["TK"],
         "banka": "NLB banka d.d.",
         "racun": "132-100-0256000-080",
+        "budzetska_org": "0000000",
         "opstine": [
           {
             "naziv": "Banovići",
@@ -200,6 +203,7 @@
         "alias": ["ZDK"],
         "banka": "ASA Banka d.d.",
         "racun": "134-010-0000001-672",
+        "budzetska_org": "1501001 ili 1502001",
         "opstine": [
           {
             "naziv": "Breza",
@@ -281,6 +285,7 @@
         "alias": ["BPK"],
         "banka": "Privredna banka Sarajevo d.d.",
         "racun": "101-140-0078226-394",
+        "budzetska_org": "1401001",
         "opstine": [
           {
             "naziv": "Foča-Ustikolina",
@@ -310,6 +315,7 @@
         "alias": ["SBK", "KSB"],
         "banka": "ASA Banka d.d.",
         "racun": "134-113-0360000-194",
+        "budzetska_org": "1201001",
         "opstine": [
           {
             "naziv": "Bugojno",
@@ -392,6 +398,7 @@
         "alias": ["HNK", "HNŽ"],
         "banka": "ASA Banka d.d.",
         "racun": "134-209-0360000-146",
+        "budzetska_org": "1401001",
         "opstine": [
           {
             "naziv": "Čapljina",
@@ -458,6 +465,7 @@
         "alias": ["ZHK", "ZHŽ"],
         "banka": "UniCredit Bank d.d.",
         "racun": "338-000-2200004-013",
+        "budzetska_org": "1301001",
         "opstine": [
           {
             "naziv": "Grude",
@@ -491,6 +499,7 @@
         "alias": ["KS"],
         "banka": "Bosna Bank International d.d.",
         "racun": "141-196-5320008-475",
+        "budzetska_org": "9999999",
         "opstine": [
           {
             "naziv": "Centar",
@@ -566,6 +575,7 @@
         "alias": ["HBK", "Livanjski kanton", "Hercegbosanska županija"],
         "banka": "Raiffeisen Bank d.d. BiH",
         "racun": "161-020-0033560-061",
+        "budzetska_org": "1201001",
         "opstine": [
           {
             "naziv": "Bosansko Grahovo",
@@ -788,6 +798,7 @@
     "FBiH izmjene računa nakon priručnika: HNK kanton (80/24), Novi Grad (46/25), Ljubuški (11/26), Kalesija i Ilijaš (48/26), Fojnica (84/26), te Goražde, Jablanica i Grad Sarajevo prema prečišćenom tekstu.",
     "FBiH izmjene računa se od 2026. objavljuju kvartalno (april, juli, oktobar, januar) – sljedeća provjera: januar 2027.",
     "RS: Naredba o uplaćivanju određenih prihoda budžeta Republike, opština i gradova i fondova (Sl. glasnik RS 5/20) i Naredba o izmjeni (Sl. glasnik RS 40/26, na snazi od 20.05.2026.).",
+    "FBiH kantoni: šifra budžetske organizacije uz vrstu prihoda 723123 prema praksi kantona (informacija platnog prometa, novembar 2026) – odstupa od opšteg pravila 0000000 ili 9999999.",
     "Brčko: Odluka o uplatnim računima prihoda budžeta i fondova Brčko distrikta BiH sa izmjenama; posljednje izmjene Sl. glasnik BD 21/26 i 25/26 (07.09.2026.)."
   ]
 }
