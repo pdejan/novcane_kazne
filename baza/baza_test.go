@@ -150,8 +150,8 @@ func TestBudzetskaOrgKantona(t *testing.T) {
 		if kant.Polja[3].Vrijednost != o.vr || kant.Polja[3].Kopija != o.vr {
 			t.Errorf("%s: kantonalna budžetska org. %q, očekivano %q", upit, kant.Polja[3].Vrijednost, o.vr)
 		}
-		if o.opis != "" && !strings.HasPrefix(kant.Polja[3].Opis, o.opis) {
-			t.Errorf("%s: opis %q treba početi sa %q", upit, kant.Polja[3].Opis, o.opis)
+		if kant.Polja[3].Opis != o.opis {
+			t.Errorf("%s: opis %q, očekivano %q", upit, kant.Polja[3].Opis, o.opis)
 		}
 		// federalni i opštinski organ i dalje po opštem pravilu
 		if fed.Polja[3].Vrijednost != "0000000" || opst.Polja[3].Vrijednost != "0000000" {

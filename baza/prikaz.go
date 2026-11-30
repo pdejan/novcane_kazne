@@ -127,9 +127,9 @@ func (b *Baza) poljeBudzetskaKanton(k *Kanton) Polje {
 	if k.BudzetskaOrg == "" {
 		return b.poljeBudzetskaFBiH()
 	}
-	vr, opis := k.BudzetskaOrg, "Šifra koju traži "+k.Naziv
+	vr, opis := k.BudzetskaOrg, ""
 	if i := strings.Index(vr, " ili "); i > 0 {
-		vr, opis = vr[:i], "ili "+strings.TrimSpace(vr[i+5:])+" – "+opis
+		vr, opis = vr[:i], "ili "+strings.TrimSpace(vr[i+5:])
 	}
 	return poljeKod(oznBudzetska, vr, opis)
 }
