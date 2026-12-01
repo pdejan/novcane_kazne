@@ -7,36 +7,33 @@
 <p align="center"><img src="docs/snimak.png" width="90%" alt="Pretraga: Tuzla"></p>
 
 ## Glavne funkcije
-* **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. Kuca se bilo šta – *Tuzla*, *Banja Luka*, *Brčko*, *TK*, *KS*, *K10*, *kanton 9* (ili samo *9* – tada prvo opštine sa tom šifrom, pa kanton i sve njegove opštine), *FUP*, *MUP RS*, šifra opštine (*01028* ili samo *028*), dio računa (*132-100*) ili vrsta prihoda (*723117*) – i rezultati se pojavljuju odmah, dok se kuca.
-* **Pametna pretraga:** ne zavisi od velikih/malih slova, kvačica (*Siroki* = *Široki*, *Medjugorje* = *Međugorje*) ni pisma (*Бања Лука* = *Banja Luka*), a podnosi i greške u kucanju (*Tulza*, *Bijeljna*). Isti nazivi u oba entiteta (Kupres, Novi Grad, Trnovo, šifra 094...) prikazuju se jedan pored drugog sa oznakom **FBiH** / **RS**.
-* **Gotove uplatnice:** za svaku opštinu prikazuje se po jedna kartica za svaki organ koji je mogao izdati nalog (npr. u FBiH: *kantonalni organ*, *federalni organ*, *opštinski organ*), sa svim poljima uplatnice. Ispod naziva organa stoje najčešći primjeri takvih kazni (npr. *brzina, pojas, mobitel*), pa službenik odmah izabere pravu karticu.
-* **Šifre opština kao u softveru pošte:** 5 cifara – `00` + šifra za RS (Doboj `00028`), `01` + šifra za FBiH (Tomislavgrad `01028`), `02` za Brčko (`02099`). Kratka šifra (`028`) prikazuje opštine iz oba entiteta.
-* **Klik = kopiraj:** klik na račun, šifru ili vrstu prihoda kopira vrijednost (račun se kopira kao 16 cifara, bez crtica).
-* **Upozorenja tamo gdje treba:** razlike u pravilima su istaknute (u FBiH opština = mjesto prekršaja, u RS = prebivalište uplatioca; nepotvrđen račun Brčko distrikta; Grad Sarajevo i Grad Istočno Sarajevo nemaju vlastitu šifru – prikazuju se opštine koje ih čine...). Napomena da uvijek važi nalog stoji stalno u donjoj traci.
-* **Informacije:** dugme u gornjoj traci (ili `F1`) otvara osnovne podatke za uplatu po nivoima vlasti – FBiH, RS i Brčko distrikt, svaki u svojoj boji – i izvore podataka.
+* **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. 
+* **Pametna pretraga:** ne zavisi od velikih/malih slova, kvačica (*Siroki* = *Široki*, *Medjugorje* = *Međugorje*) ni pisma (*Бања Лука* = *Banja Luka*), a podnosi i greške u kucanju (*Tulza*, *Bijeljna*).
+* **Gotove uplatnice:** za svaku opštinu prikazuje se po jedna kartica za svaki organ koji je mogao izdati nalog (npr. u FBiH: *kantonalni organ*, *federalni organ*, *opštinski organ*), sa svim poljima uplatnice. 
+* **Klik = kopiraj:** klik na račun, šifru ili vrstu prihoda kopira vrijednost.
+* **Upozorenja tamo gdje treba:** razlike u pravilima su istaknute.
+* **Informacije:** dugme u gornjoj traci (ili `F1`) otvara osnovne podatke za uplatu po nivoima vlasti.
 * **Tastatura:** `↑` `↓` izbor rezultata, `PgUp` `PgDn`, `Esc` briše pretragu (ili zatvara Informacije), `Ctrl+A`, `F1` informacije, `F5` ažuriranje baze.
-* **Automatsko ažuriranje baze:** jednom dnevno, pri prvom pokretanju, aplikacija u pozadini provjerava da li na GitHubu postoji nova verzija baze i preuzima je. Ako nema interneta, radi dalje sa posljednjom sačuvanom (ili ugrađenom) bazom.
+* **Automatsko ažuriranje baze:** jednom dnevno, pri prvom pokretanju, aplikacija u pozadini provjerava da li na GitHubu postoji nova verzija baze i preuzima je.
 * **Bez instalacije i zavisnosti:** jedan `.exe` (32-bitni) koji radi na **Windowsu 7, 8, 8.1, 10 i 11** (32 i 64 bit), bez .NET-a, Jave ili bilo kakvih dodatnih biblioteka.
 
 ## Preuzimanje i pokretanje
 1. Preuzeti `NovcaneKazne.exe` sa stranice [Releases](../../releases/latest).
-2. Pokrenuti. Instalacija nije potrebna – fajl se može staviti na Desktop ili na mrežni disk.
+2. Pokrenuti. Instalacija nije potrebna.
 
 Aplikacija sprema samo preuzetu bazu i veličinu prozora u `%LOCALAPPDATA%\NovcaneKazne`. Ne šalje nikakve podatke i ne prikuplja analitiku; jedina mrežna komunikacija je preuzimanje `baza.json` i `baza.json.sig` sa GitHuba (poštuje proxy podešen u Windowsu / Internet Options).
-
-> Windows SmartScreen može pri prvom pokretanju upozoriti da je aplikacija nepoznata (nema plaćeni potpis koda): *Više informacija → Ipak pokreni*.
 
 ## Ažuriranje baze (bez novog izdanja aplikacije)
 Svi podaci su u **`podaci/baza.json`**. Fajl je potpisan (RSA-3072 + SHA-256), a javni ključ je ugrađen u aplikaciju (`baza/potpis.go`). Aplikacija preuzima bazu samo ako je **potpis ispravan** i **verzija veća** od one koju već ima, tako da niko ne može podmetnuti izmijenjene račune niti vratiti stariju bazu.
 
-Postupak kad se podaci promijene (npr. kvartalne izmjene računa u FBiH):
+Postupak kad se podaci promijene:
 
 1. Izmijeniti `podaci/baza.json` i **povećati `"verzija"`** (npr. `2` → `3`) i `"datum"` (format `DD-MM-GGGG`, npr. `"15-01-2027"`). Šifre opština su 5-cifrene (`00…` RS, `01…` FBiH, `02…` Brčko); grad bez vlastite šifre ima `"sifra": ""` i listu `"sastav"` sa opštinama koje ga čine. Fajl čuvati kao UTF-8 bez BOM-a.
 2. Potpisati (potreban [Go](https://go.dev/dl/) i privatni ključ):
    ```
    go run ./alati/potpis potpisi
    ```
-   Alat prije potpisivanja provjerava cijelu bazu: **kontrolni broj svakog računa** (ISO 7064 MOD 97 – greška u jednoj cifri se odmah otkrije), format šifri opština i vrsta prihoda, duple šifre i obavezna polja. Neispravna baza se ne potpisuje.
+   Alat prije potpisivanja provjerava cijelu bazu: **kontrolni broj svakog računa** (ISO 7064 MOD 97), format šifri opština i vrsta prihoda, duple šifre i obavezna polja. Neispravna baza se ne potpisuje.
 3. Commit + push `baza.json` i `baza.json.sig` na granu `main`.
 
 Sve aplikacije će novu bazu preuzeti pri prvom pokretanju narednog dana (ili odmah na `F5` / *Ažuriraj bazu*). GitHub Actions na svakom pushu provjerava potpis i da je verzija povećana.
