@@ -10,18 +10,15 @@
 * **Jedno polje za pretragu:** aplikacija se otvara sa velikim poljem za pretragu u kojem je kursor već spreman. 
 * **Pametna pretraga:** ne zavisi od velikih/malih slova, kvačica (*Siroki* = *Široki*, *Medjugorje* = *Međugorje*) ni pisma (*Бања Лука* = *Banja Luka*), a podnosi i greške u kucanju (*Tulza*, *Bijeljna*).
 * **Gotove uplatnice:** za svaku opštinu prikazuje se po jedna kartica za svaki organ koji je mogao izdati nalog (npr. u FBiH: *kantonalni organ*, *federalni organ*, *opštinski organ*), sa svim poljima uplatnice. 
-* **Klik = kopiraj:** klik na račun, šifru ili vrstu prihoda kopira vrijednost.
-* **Upozorenja tamo gdje treba:** razlike u pravilima su istaknute.
-* **Informacije:** dugme u gornjoj traci (ili `F1`) otvara osnovne podatke za uplatu po nivoima vlasti.
+* **Kopiraj:** klik na račun, šifru ili vrstu prihoda kopira vrijednost.
 * **Tastatura:** `↑` `↓` izbor rezultata, `PgUp` `PgDn`, `Esc` briše pretragu (ili zatvara Informacije), `Ctrl+A`, `F1` informacije, `F5` ažuriranje baze.
-* **Automatsko ažuriranje baze:** jednom dnevno, pri prvom pokretanju, aplikacija u pozadini provjerava da li na GitHubu postoji nova verzija baze i preuzima je.
-* **Bez instalacije i zavisnosti:** jedan `.exe` (32-bitni) koji radi na **Windowsu 7, 8, 8.1, 10 i 11** (32 i 64 bit), bez .NET-a, Jave ili bilo kakvih dodatnih biblioteka.
+* **Automatsko ažuriranje baze:** jednom dnevno pri prvom pokretanju, aplikacija u pozadini provjerava da li na GitHubu postoji nova verzija baze i preuzima je.
 
 ## Preuzimanje i pokretanje
 1. Preuzeti `NovcaneKazne.exe` sa stranice [Releases](../../releases/latest).
 2. Pokrenuti. Instalacija nije potrebna.
 
-Aplikacija sprema samo preuzetu bazu i veličinu prozora u `%LOCALAPPDATA%\NovcaneKazne`. Ne šalje nikakve podatke i ne prikuplja analitiku; jedina mrežna komunikacija je preuzimanje `baza.json` i `baza.json.sig` sa GitHuba (poštuje proxy podešen u Windowsu / Internet Options).
+Aplikacija sprema samo preuzetu bazu i veličinu prozora u `%LOCALAPPDATA%\NovcaneKazne`. **Ne šalje nikakve podatke i ne prikuplja analitiku**, jedina mrežna komunikacija je preuzimanje `baza.json` i `baza.json.sig` sa GitHuba (poštuje proxy podešen u Windowsu / Internet Options).
 
 ## Ažuriranje baze (bez novog izdanja aplikacije)
 Svi podaci su u **`podaci/baza.json`**. Fajl je potpisan (RSA-3072 + SHA-256), a javni ključ je ugrađen u aplikaciju (`baza/potpis.go`). Aplikacija preuzima bazu samo ako je **potpis ispravan** i **verzija veća** od one koju već ima, tako da niko ne može podmetnuti izmijenjene račune niti vratiti stariju bazu.
