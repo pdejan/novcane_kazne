@@ -63,7 +63,7 @@ ili na Windowsu: `set GOOS=windows& set GOARCH=386& go build -ldflags "-H window
 | `winres/` | ikona, manifest i resursi za .exe |
 
 ## Izvori podataka
-Podaci su preuzeti iz dokumenta *Uplate novčanih kazni (prekršajni nalozi) u BiH*, usklađenog sa propisima zaključno sa novembrom 2026. (Pravilnik o načinu uplate javnih prihoda FBiH zaključno sa Sl. novinama FBiH 84/26, Naredba o uplaćivanju RS sa izmjenom Sl. glasnik RS 40/26, Odluka o uplatnim računima Brčko distrikta sa izmjenama Sl. glasnik BD 21/26 i 25/26). **Ako se podaci na prekršajnom nalogu razlikuju od podataka u aplikaciji, uvijek važi nalog.**
+Podaci su preuzeti iz dokumenta *Uplate novčanih kazni (prekršajni nalozi) u BiH*, usklađenog sa propisima zaključno sa novembrom 2026. (Pravilnik o načinu uplate javnih prihoda FBiH zaključno sa Sl. novinama FBiH 84/26, Naredba o uplaćivanju RS sa izmjenom Sl. glasnik RS 40/26, Odluka o uplatnim računima Brčko distrikta, Sl. glasnik BD 10/25, sa izmjenama 21/26, 25/26 i 36/26). **Ako se podaci na prekršajnom nalogu razlikuju od podataka u aplikaciji, uvijek važi nalog.**
 
 ---
 
