@@ -412,7 +412,7 @@ func (b *Baza) karticaBrcko() Kartica {
 		Polja: []Polje{
 			racun,
 			poljeKod(oznVrsta, d.VrstaPrihoda, d.VrstaOpis),
-			poljeKod(oznOpstina, d.Opstina, "Operativni broj Distrikta (uvijek isti)"),
+			poljeKod(oznOpstina, d.Opstina, ""),
 			b.poljeBudzetskaBrcko(),
 			poljeUputa(oznPoziv, "Sa naloga", d.PozivNaBroj),
 		},

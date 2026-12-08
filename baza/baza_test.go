@@ -420,7 +420,7 @@ func TestPrikazOstalih(t *testing.T) {
 	// Brčko prema uputstvu uz prekršajni nalog Policije BD (04.12.2026.)
 	bk := bd.Kartice[0]
 	if bk.Polja[0].Vrijednost != "132-020-20304803-87" || bk.Polja[0].Kopija != "1320202030480387" ||
-		bk.Polja[1].Vrijednost != "723119" || bk.Polja[2].Vrijednost != "02099" ||
+		bk.Polja[1].Vrijednost != "723119" || bk.Polja[2].Vrijednost != "02099" || bk.Polja[2].Opis != "" ||
 		bk.Polja[3].Vrijednost != "1301001" || bk.Polja[3].Kopija != "1301001" {
 		t.Fatalf("Brčko: neočekivan prikaz %+v", bk)
 	}
