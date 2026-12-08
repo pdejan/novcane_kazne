@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "verzija": 5,
-  "datum": "05-12-2026",
+  "verzija": 6,
+  "datum": "08-12-2026",
   "uskladjeno": "Usklađeno sa važećim propisima – decembar 2026.",
   "fbih": {
     "budzetska_org": "0000000 ili 9999999",
@@ -780,11 +780,10 @@
     "vrsta_prihoda": "723119",
     "vrsta_opis": "Kazne registrovane u registru novčanih kazni i troškovi prekršajnog postupka (prekršajni nalog)",
     "opstina": "02099",
-    "budzetska_org": "Prema Aneksu III Odluke – upisati kako stoji na nalogu",
+    "budzetska_org": "1301001",
     "poziv_na_broj": "10-cifreni JSB s prekršajnog naloga (modul 11, ponderi 987698769)",
-    "banka": "Addiko Bank a.d. Banja Luka, Filijala Brčko",
-    "racun": "552-000-18267624-57",
-    "racun_upozorenje": "Depozitni račun Trezora za neporezne prihode prema Odluci iz Sl. glasnika BD 10/25 (raniji račun BBI 141-455-53200286-67 iz Odluke 44/22 koja je stavljena van snage). Izmjena 36/26 ne dira ovaj račun; tekst izmjena 21/26 i 25/26 nije provjeren. Provjeriti na nalogu.",
+    "banka": "NLB banka d.d.",
+    "racun": "132-020-20304803-87",
     "ostale_vrste": [
       { "sifra": "723111", "opis": "Fizička lica" },
       { "sifra": "723112", "opis": "Pravna lica" },
@@ -799,6 +798,6 @@
     "FBiH izmjene računa se od 2026. objavljuju kvartalno (april, juli, oktobar, januar) – sljedeća provjera: januar 2027.",
     "RS: Naredba o uplaćivanju određenih prihoda budžeta Republike, opština i gradova i fondova (Sl. glasnik RS 5/20) i Naredba o izmjeni (Sl. glasnik RS 40/26, na snazi od 20.05.2026.).",
     "FBiH kantoni: šifra budžetske organizacije uz vrstu prihoda 723123 prema praksi kantona (informacija platnog prometa, novembar 2026) – odstupa od opšteg pravila 0000000 ili 9999999.",
-    "Brčko: Odluka o uplatnim računima prihoda budžeta i fondova Brčko distrikta BiH (Sl. glasnik BD 10/25, na snazi od 2025.; stavila van snage 38/22, 39/22, 44/22 i 20/23) sa izmjenama 21/26, 25/26 (07.09.2026.) i 36/26 (19.11.2026., na snazi 20.11.2026. – igre na sreću, 723126, Zavod za zapošljavanje; ne mijenja kazne ni račun neporeznih prihoda)."
+    "Brčko: račun 132-020-20304803-87 i budžetska organizacija 1301001 prema uputstvu za uplatu uz prekršajni nalog Policije Brčko distrikta BiH od 04.12.2026.; Odluka o uplatnim računima prihoda budžeta i fondova Brčko distrikta BiH (Sl. glasnik BD 10/25) sa izmjenama 21/26, 25/26 i 36/26."
   ]
 }

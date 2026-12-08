@@ -413,10 +413,20 @@ func (b *Baza) karticaBrcko() Kartica {
 			racun,
 			poljeKod(oznVrsta, d.VrstaPrihoda, d.VrstaOpis),
 			poljeKod(oznOpstina, d.Opstina, "Operativni broj Distrikta (uvijek isti)"),
-			poljeUputa(oznBudzetska, "Sa naloga", d.BudzetskaOrg),
+			b.poljeBudzetskaBrcko(),
 			poljeUputa(oznPoziv, "Sa naloga", d.PozivNaBroj),
 		},
 	}
+}
+
+// poljeBudzetskaBrcko: šifra (7 cifara) se prikazuje i kopira kao kod;
+// tekstualna uputa (npr. "upisati kako stoji na nalogu") ostaje uputa.
+func (b *Baza) poljeBudzetskaBrcko() Polje {
+	v := b.Brcko.BudzetskaOrg
+	if len(v) == 7 && Cifre(v) == v {
+		return poljeKod(oznBudzetska, v, "")
+	}
+	return poljeUputa(oznBudzetska, "Sa naloga", v)
 }
 
 func (b *Baza) tabelaOstaleVrsteBD() Tabela {

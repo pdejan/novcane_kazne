@@ -417,8 +417,12 @@ func TestPrikazOstalih(t *testing.T) {
 		t.Fatalf("Banja Luka: neočekivan prikaz %+v", rs.Kartice)
 	}
 	bd := b.Prikazi(prvi(t, b, "brcko"))
-	if bd.Kartice[0].Polja[2].Vrijednost != "02099" || !bd.Kartice[0].Polja[0].Upozorenje {
-		t.Fatalf("Brčko: neočekivan prikaz %+v", bd.Kartice[0])
+	// Brčko prema uputstvu uz prekršajni nalog Policije BD (04.12.2026.)
+	bk := bd.Kartice[0]
+	if bk.Polja[0].Vrijednost != "132-020-20304803-87" || bk.Polja[0].Kopija != "1320202030480387" ||
+		bk.Polja[1].Vrijednost != "723119" || bk.Polja[2].Vrijednost != "02099" ||
+		bk.Polja[3].Vrijednost != "1301001" || bk.Polja[3].Kopija != "1301001" {
+		t.Fatalf("Brčko: neočekivan prikaz %+v", bk)
 	}
 	gs := b.Prikazi(prvi(t, b, "grad sarajevo"))
 	if len(gs.Kartice) != 1 || gs.Kartice[0].Polja[2].Kopija != "" {
